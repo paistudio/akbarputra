@@ -1,0 +1,152 @@
+---
+// The whole home page: one quiet column, cream paper, serif heads. Content comes from site.ts.
+import { site, links } from "../data/site";
+import { siN8n, siSupabase, siNextdotjs, siClaude, siFigma, siUpwork } from "simple-icons";
+
+const icons: Record<string, { path: string }> = {
+  "n8n": siN8n, "Claude": siClaude, "Supabase": siSupabase, "Next.js": siNextdotjs, "Figma": siFigma,
+};
+const toolkit = site.toolkit.filter((t) => icons[t]).map((t) => ({ label: t, path: icons[t].path }));
+
+// The About paragraph, with {key} turned into links from `links`.
+const aboutParts = site.about.split(/(\{\w+\})/).map((part) => {
+  const key = part.match(/^\{(\w+)\}$/)?.[1];
+  return key ? { text: key[0].toUpperCase() + key.slice(1), href: links[key] } : { text: part };
+});
+
+const [show, ...rest] = site.projects;
+const upwork = links.upwork;
+const socials = site.socials.filter((s) => s.url);
+const calSrc = site.cal ? `https://cal.com/${site.cal}?embed=true&layout=month_view&theme=light` : "";
+const year = new Date().getFullYear();
+---
+
+<main class="mn">
+  <header class="mn-top">
+    <a href="/" class="mn-avatar" aria-label={`${site.name}, home`}>
+      {site.photo ? <img src={site.photo} alt={site.name} width="48" height="48" /> : <span aria-hidden="true">{site.initials}</span>}
+    </a>
+    <div class="mn-top__right">
+      <div class="mn-icons">
+        <a class="mn-icon" href="#book" aria-label="Book a call">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+        </a>
+        <a class="mn-icon" href={upwork} aria-label="Upwork profile">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="mn-brand"><path d={siUpwork.path} /></svg>
+        </a>
+      </div>
+      <p class="mn-clock"><time data-zone={site.clock.zone}></time> {site.clock.label}</p>
+    </div>
+  </header>
+
+  <section class="mn-intro" aria-labelledby="mn-name">
+    <h1 id="mn-name" class="mn-hello">{site.intro.hello}</h1>
+    <p class="mn-line">{site.intro.line}</p>
+    <p class="mn-actions">
+      <a class="mn-btn mn-btn--primary" href={`mailto:${site.email}`}>Contact me</a>
+      <a class="mn-btn" href={site.cv}>Read my CV</a>
+    </p>
+  </section>
+
+  <figure class="mn-show">
+    <img src={show.image} alt={`${show.name}: ${show.summary}`} width="1024" height="768" fetchpriority="high" />
+    <figcaption class="mn-show__cap"><span class="mn-row__name">{show.name}</span> <span class="mn-row__muted">{show.line}</span></figcaption>
+  </figure>
+
+  <section class="mn-sec mn-about" aria-labelledby="mn-about">
+    <div class="mn-sec__head"><h2 id="mn-about" class="mn-label">About</h2></div>
+    <p>{aboutParts.map((p) => (p.href ? <a href={p.href}>{p.text}</a> : p.text))}</p>
+    <div class="mn-kit">
+      <p class="mn-label mn-label--sub">My toolkit</p>
+      <ul class="mn-kit__list">
+        {toolkit.map((t) => (
+          <li title={t.label}>
+            <svg viewBox="0 0 24 24" role="img" aria-label={t.label} class="mn-brand"><path d={t.path} /></svg>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="mn-sec" aria-labelledby="mn-exp">
+    <div class="mn-sec__head"><h2 id="mn-exp" class="mn-label">Work experience</h2></div>
+    <ul class="mn-rows mn-rows--jobs">
+      {site.experience.map((job) => (
+        <li class="mn-row mn-row--job">
+          <span class="mn-row__name">{job.company}</span>
+          <span class="mn-row__muted mn-row__role">{job.role}</span>
+          <span class="mn-row__muted mn-row__end">{job.years}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="projects" class="mn-sec" aria-labelledby="mn-proj">
+    <div class="mn-sec__head">
+      <h2 id="mn-proj" class="mn-label">Latest projects</h2>
+      <a class="mn-more" href={upwork}>More on Upwork</a>
+    </div>
+    <ul class="mn-rows mn-rows--projects">
+      {rest.map((p) => (
+        <li class="mn-row mn-row--project">
+          <span class="mn-row__text">
+            <span class="mn-row__name">{p.name}</span>
+            <span class="mn-row__muted">{p.line}</span>
+          </span>
+          {p.image && <img class="mn-thumb" src={p.image} alt="" width="1024" height="768" loading="lazy" />}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="mn-sec" aria-labelledby="mn-quotes">
+    <div class="mn-sec__head"><h2 id="mn-quotes" class="mn-label">Kind words</h2></div>
+    <div class="mn-quotes">
+      {site.testimonials.map((q) => (
+        <figure class="mn-quote">
+          <blockquote><p>{q.quote}</p></blockquote>
+          <figcaption>
+            <span class="mn-row__name">{q.name}</span>
+            <span class="mn-row__muted">{q.role}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+    <ul class="mn-clients" aria-label="Teams and clients">
+      {site.clients.map((c) => <li>{c.logo ? <img src={c.logo} alt={c.name} loading="lazy" /> : c.name}</li>)}
+    </ul>
+  </section>
+
+  <section id="book" class="mn-sec" aria-labelledby="mn-book">
+    <div class="mn-sec__head"><h2 id="mn-book" class="mn-label">Book a call</h2></div>
+    <div class="mn-cal" data-slot={site.cal ? undefined : "cal"}>
+      {site.cal ? (
+        <iframe src={calSrc} title={`Book a call with ${site.name}`} loading="lazy"></iframe>
+      ) : (
+        <p>Your cal.com calendar goes here: set cal in site.ts, for example yourname/30min.</p>
+      )}
+    </div>
+  </section>
+
+  <footer class="mn-foot">
+    <a href={`mailto:${site.email}`}>{site.email}</a>
+    <ul class="mn-foot__links">
+      {socials.map((s) => <li><a href={s.url} rel="me">{s.label}</a></li>)}
+    </ul>
+    <p class="mn-row__muted mn-foot__copy">© {year} {site.name}</p>
+  </footer>
+</main>
+
+<script>
+  // The clock: the local time where Akbar works, once a minute.
+  for (const el of document.querySelectorAll<HTMLTimeElement>(".mn-clock time")) {
+    const fmt = new Intl.DateTimeFormat("en-US", { timeZone: el.dataset.zone, hour: "2-digit", minute: "2-digit" });
+    const tick = () => {
+      const now = new Date();
+      el.textContent = fmt.format(now);
+      el.dateTime = now.toISOString();
+      window.setTimeout(tick, 60000 - (now.getTime() % 60000));
+    };
+    tick();
+  }
+</script>
