@@ -1,12 +1,22 @@
 ---
-// The whole home page: one quiet column, cream paper, serif heads. Content comes from site.ts.
+// The whole home page: side-labelled sections on a dark mesh gradient with grain and frosted glass, serif heads. Content comes from site.ts.
 import { site, links } from "../data/site";
-import { siN8n, siSupabase, siNextdotjs, siClaude, siFigma, siUpwork } from "simple-icons";
+import { siN8n, siSupabase, siNextdotjs, siClaude, siFigma, siUpwork, siWhatsapp } from "simple-icons";
 
-const icons: Record<string, { path: string }> = {
-  "n8n": siN8n, "Claude": siClaude, "Supabase": siSupabase, "Next.js": siNextdotjs, "Figma": siFigma,
+// Bubble is not in the simple-icons set: this is the mark from bubble.io (the "b" and its dot), on its own 14px grid.
+const bubbleMark = {
+  viewBox: "0 0 14 14",
+  path: "M8.43939 3.63487C7.18121 3.63487 5.94112 4.17502 4.99437 5.237V0H3.12085V8.81681C3.12085 8.81702 3.12085 8.81722 3.12085 8.81747C3.12085 11.6797 5.44115 14 8.30342 14C11.1657 14 13.486 11.6797 13.486 8.81747C13.486 5.95523 11.3016 3.63487 8.43939 3.63487ZM8.30342 12.0039C6.54358 12.0039 5.11694 10.5772 5.11694 8.81744C5.11694 7.0576 6.54358 5.63096 8.30342 5.63096C10.0632 5.63096 11.4899 7.0576 11.4899 8.81744C11.4899 10.5773 10.0632 12.0039 8.30342 12.0039ZM1.75886 11.4368C1.05105 11.4368 0.477295 12.0106 0.477295 12.7183C0.477295 13.4261 1.05105 13.9999 1.75886 13.9999C2.46667 13.9999 3.04042 13.4261 3.04042 12.7183C3.04042 12.0106 2.46667 11.4368 1.75886 11.4368Z",
 };
-const toolkit = site.toolkit.filter((t) => icons[t]).map((t) => ({ label: t, path: icons[t].path }));
+const icons: Record<string, { path: string; viewBox?: string }> = {
+  "n8n": siN8n, "Claude": siClaude, "Supabase": siSupabase, "Next.js": siNextdotjs, "Figma": siFigma, "Bubble.io": bubbleMark,
+};
+// Where a testimonial was given: the platform's own mark. Contra's star is the path contra.com uses for its logo.
+const sourceIcons: Record<string, string> = {
+  Upwork: siUpwork.path,
+  Contra: "M10.5 0L9.93168 2.85907C9.22181 6.4302 6.4302 9.22181 2.85907 9.93168L0 10.5V13.5L2.85907 14.0683C6.43019 14.7782 9.22181 17.5698 9.93168 21.1409L10.5 24H13.5L14.0683 21.1409C14.7782 17.5698 17.5698 14.7782 21.1409 14.0683L24 13.5V10.5L21.1409 9.93168C17.5698 9.22181 14.7782 6.4302 14.0683 2.85907L13.5 0H10.5Z",
+};
+const toolkit = site.toolkit.map((t) => ({ label: t, path: icons[t]?.path, viewBox: icons[t]?.viewBox ?? "0 0 24 24" }));
 
 // The About paragraph, with {key} turned into links from `links`.
 const aboutParts = site.about.split(/(\{\w+\})/).map((part) => {
@@ -14,71 +24,85 @@ const aboutParts = site.about.split(/(\{\w+\})/).map((part) => {
   return key ? { text: key[0].toUpperCase() + key.slice(1), href: links[key] } : { text: part };
 });
 
-const [show, ...rest] = site.projects;
 const upwork = links.upwork;
 const socials = site.socials.filter((s) => s.url);
-const calSrc = site.cal ? `https://cal.com/${site.cal}?embed=true&layout=month_view&theme=light` : "";
+const calUrl = site.cal ? `https://cal.com/${site.cal}` : "";
 const year = new Date().getFullYear();
 ---
 
+<div class="mn-bg" aria-hidden="true"><canvas class="mn-bg__mesh"></canvas></div>
+
 <main class="mn">
   <header class="mn-top">
-    <a href="/" class="mn-avatar" aria-label={`${site.name}, home`}>
-      {site.photo ? <img src={site.photo} alt={site.name} width="48" height="48" /> : <span aria-hidden="true">{site.initials}</span>}
-    </a>
     <div class="mn-top__right">
+      <p class="mn-clock"><span class="mn-clock__city">{site.clock.city}, </span><time data-zone={site.clock.zone}></time> {site.clock.label}</p>
       <div class="mn-icons">
-        <a class="mn-icon" href="#book" aria-label="Book a call">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
-        </a>
+        {calUrl && (
+          <a class="mn-icon" href={calUrl} data-book={site.cal} target="_blank" rel="noopener" aria-label="Schedule an online meeting">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+          </a>
+        )}
         <a class="mn-icon" href={upwork} aria-label="Upwork profile">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="mn-brand"><path d={siUpwork.path} /></svg>
         </a>
       </div>
-      <p class="mn-clock"><time data-zone={site.clock.zone}></time> {site.clock.label}</p>
     </div>
   </header>
 
   <section class="mn-intro" aria-labelledby="mn-name">
-    <h1 id="mn-name" class="mn-hello">{site.intro.hello}</h1>
-    <p class="mn-line">{site.intro.line}</p>
-    <p class="mn-actions">
-      <a class="mn-btn mn-btn--primary" href={`mailto:${site.email}`}>Contact me</a>
-      <a class="mn-btn" href={site.cv}>Read my CV</a>
-    </p>
-  </section>
-
-  <figure class="mn-show">
-    <img src={show.image} alt={`${show.name}: ${show.summary}`} width="1024" height="768" fetchpriority="high" />
-    <figcaption class="mn-show__cap"><span class="mn-row__name">{show.name}</span> <span class="mn-row__muted">{show.line}</span></figcaption>
-  </figure>
-
-  <section class="mn-sec mn-about" aria-labelledby="mn-about">
-    <div class="mn-sec__head"><h2 id="mn-about" class="mn-label">About</h2></div>
-    <p>{aboutParts.map((p) => (p.href ? <a href={p.href}>{p.text}</a> : p.text))}</p>
-    <div class="mn-kit">
-      <p class="mn-label mn-label--sub">My toolkit</p>
-      <ul class="mn-kit__list">
-        {toolkit.map((t) => (
-          <li title={t.label}>
-            <svg viewBox="0 0 24 24" role="img" aria-label={t.label} class="mn-brand"><path d={t.path} /></svg>
-          </li>
-        ))}
-      </ul>
+    <div class="mn-intro__text">
+      <h1 id="mn-name" class="mn-hello">{site.intro.hello}</h1>
+      <p class="mn-line">{site.intro.line}</p>
+      <div class="mn-actions">
+        <details class="mn-contact">
+          <summary class="mn-btn mn-btn--primary">Contact me</summary>
+          <ul class="mn-menu">
+            {site.whatsapp && (
+              <li>
+                <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class="mn-brand"><path d={siWhatsapp.path} /></svg>
+                  WhatsApp
+                </a>
+              </li>
+            )}
+            <li>
+              <a href={`mailto:${site.email}`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m4 7 8 6 8-6" /></svg>
+                Email
+              </a>
+            </li>
+            {calUrl && (
+              <li>
+                <a href={calUrl} data-book={site.cal} target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+                  Schedule an online meeting
+                </a>
+              </li>
+            )}
+          </ul>
+        </details>
+        <a class="mn-btn" href={site.cv} target="_blank" rel="noopener">Read my CV</a>
+      </div>
     </div>
+    {site.photo && <img class="mn-portrait" src={site.photo} alt={`Portrait of ${site.name}`} width="480" height="480" fetchpriority="high" />}
   </section>
 
-  <section class="mn-sec" aria-labelledby="mn-exp">
-    <div class="mn-sec__head"><h2 id="mn-exp" class="mn-label">Work experience</h2></div>
-    <ul class="mn-rows mn-rows--jobs">
-      {site.experience.map((job) => (
-        <li class="mn-row mn-row--job">
-          <span class="mn-row__name">{job.company}</span>
-          <span class="mn-row__muted mn-row__role">{job.role}</span>
-          <span class="mn-row__muted mn-row__end">{job.years}</span>
-        </li>
-      ))}
-    </ul>
+  <section class="mn-sec mn-sec--plain" aria-label="About">
+    <div class="mn-sec__body">
+      {(site.intro.role || site.intro.open) && <p class="mn-fit">{site.intro.role} {site.intro.open}</p>}
+      <p class="mn-lede">{aboutParts.map((p) => (p.href ? <a href={p.href}>{p.text}</a> : p.text))}</p>
+      <div class="mn-kit">
+        <p class="mn-label mn-label--sub">My toolkit</p>
+        <ul class="mn-kit__list">
+          {toolkit.map((t) => (
+            <li>
+              {t.path && <svg viewBox={t.viewBox} aria-hidden="true" class="mn-brand"><path d={t.path} /></svg>}
+              {t.label}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   </section>
 
   <section id="projects" class="mn-sec" aria-labelledby="mn-proj">
@@ -86,44 +110,97 @@ const year = new Date().getFullYear();
       <h2 id="mn-proj" class="mn-label">Latest projects</h2>
       <a class="mn-more" href={upwork}>More on Upwork</a>
     </div>
-    <ul class="mn-rows mn-rows--projects">
-      {rest.map((p) => (
-        <li class="mn-row mn-row--project">
-          <span class="mn-row__text">
-            <span class="mn-row__name">{p.name}</span>
-            <span class="mn-row__muted">{p.line}</span>
-          </span>
-          {p.image && <img class="mn-thumb" src={p.image} alt="" width="1024" height="768" loading="lazy" />}
-        </li>
-      ))}
-    </ul>
+    <div class="mn-sec__body">
+      <ul class="mn-rows mn-rows--projects">
+        {site.projects.map((p) => (
+          <li class="mn-row mn-row--project" data-peek={JSON.stringify([p.image, ...p.gallery].filter(Boolean))}>
+            {p.icon
+              ? <img class:list={["mn-logo", "mn-logo--app", { "mn-logo--dark": "iconDark" in p && p.iconDark }]} src={p.icon} alt="" width="80" height="80" loading="lazy" />
+              : <span class="mn-logo mn-logo--app mn-logo--blank" aria-hidden="true">{p.name[0]}</span>}
+            <span class="mn-row__text">
+              <span class="mn-row__name">
+                {p.name}
+                {p.url && (
+                  <a class="mn-out" href={p.url} target="_blank" rel="noopener" aria-label={`Open ${p.name} (new tab)`}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14 20 4m0 0h-6m6 0v6M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+                  </a>
+                )}
+              </span>
+              <span>{p.line}</span>
+              {p.did && <span class="mn-row__muted">{p.did}</span>}
+            </span>
+            {p.image && <img class="mn-thumb" src={p.image} alt="" width="1000" height="750" loading="lazy" />}
+          </li>
+        ))}
+      </ul>
+    </div>
   </section>
 
   <section class="mn-sec" aria-labelledby="mn-quotes">
-    <div class="mn-sec__head"><h2 id="mn-quotes" class="mn-label">Kind words</h2></div>
-    <div class="mn-quotes">
-      {site.testimonials.map((q) => (
-        <figure class="mn-quote">
-          <blockquote><p>{q.quote}</p></blockquote>
-          <figcaption>
-            <span class="mn-row__name">{q.name}</span>
-            <span class="mn-row__muted">{q.role}</span>
-          </figcaption>
-        </figure>
-      ))}
+    <div class="mn-sec__head">
+      <h2 id="mn-quotes" class="mn-label">Kind words</h2>
+      <div class="mn-sec__nav">
+        <button class="mn-icon" type="button" data-quotes="-1" aria-label="Previous testimonial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+        <button class="mn-icon" type="button" data-quotes="1" aria-label="Next testimonial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+      </div>
     </div>
-    <ul class="mn-clients" aria-label="Teams and clients">
-      {site.clients.map((c) => <li>{c.logo ? <img src={c.logo} alt={c.name} loading="lazy" /> : c.name}</li>)}
-    </ul>
+    <div class="mn-sec__body">
+      <div class="mn-quotes" tabindex="0" role="group" aria-label="Client testimonials, scroll sideways for more">
+        {site.testimonials.map((q) => (
+          <figure class="mn-quote">
+            <p class="mn-rate">
+              {q.rating > 0 && (
+                <span class="mn-stars" role="img" aria-label={`Rated ${q.rating} out of 5`}>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class:list={{ "mn-star--off": n > q.rating }}><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6-5.9-3.3-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg>
+                  ))}
+                  <span aria-hidden="true">{q.rating.toFixed(1)}</span>
+                </span>
+              )}
+              {q.url ? (
+                <a class="mn-rate__src" href={q.url} target="_blank" rel="noopener">
+                  {sourceIcons[q.source] && <svg viewBox="0 0 24 24" aria-hidden="true" class="mn-brand"><path d={sourceIcons[q.source]} /></svg>}
+                  from {q.source}
+                </a>
+              ) : (
+                <span class="mn-rate__src">
+                  {sourceIcons[q.source] && <svg viewBox="0 0 24 24" aria-hidden="true" class="mn-brand"><path d={sourceIcons[q.source]} /></svg>}
+                  from {q.source}
+                </span>
+              )}
+            </p>
+            <blockquote><p>{q.quote}</p></blockquote>
+            <figcaption>
+              <span class="mn-row__name">{q.name}</span>
+              <span class="mn-row__muted">{q.role}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
   </section>
 
-  <section id="book" class="mn-sec" aria-labelledby="mn-book">
-    <div class="mn-sec__head"><h2 id="mn-book" class="mn-label">Book a call</h2></div>
-    <div class="mn-cal" data-slot={site.cal ? undefined : "cal"}>
-      {site.cal ? (
-        <iframe src={calSrc} title={`Book a call with ${site.name}`} loading="lazy"></iframe>
-      ) : (
-        <p>Your cal.com calendar goes here: set cal in site.ts, for example yourname/30min.</p>
+  <section class="mn-sec" aria-labelledby="mn-exp">
+    <div class="mn-sec__head"><h2 id="mn-exp" class="mn-label">Work experience</h2></div>
+    <div class="mn-sec__body">
+      <ul class="mn-rows mn-rows--jobs">
+        {site.experience.map((job) => (
+          <li class="mn-row mn-row--job">
+            <span class="mn-row__muted mn-row__end">{job.years}</span>
+            <span class="mn-row__name mn-row__co">
+              {job.logo
+                ? <img class="mn-logo mn-logo--dark" src={job.logo} alt="" width="48" height="48" loading="lazy" />
+                : <span class="mn-logo mn-logo--blank" aria-hidden="true">{job.company[0]}</span>}
+              {job.company}
+            </span>
+            <span class="mn-row__role">{job.role}{job.note && <span class="mn-row__muted mn-row__note">{job.note}</span>}</span>
+          </li>
+        ))}
+      </ul>
+      {site.clients.length > 0 && (
+        <ul class="mn-clients" aria-label="Clients">
+          {site.clients.map((c) => <li>{c.logo ? <img src={c.logo} alt={c.name} loading="lazy" /> : c.name}</li>)}
+        </ul>
       )}
     </div>
   </section>
@@ -138,6 +215,128 @@ const year = new Date().getFullYear();
 </main>
 
 <script>
+  // The backdrop: a thick, glossy bead of royal blue liquid on black, drawn by a small WebGL
+  // shader (rounded shapes melted together, then lit as if they had thickness). It flows very slowly, almost
+  // still, and ignores scrolling. Colours come from the CSS tokens.
+  // Without WebGL the CSS gradient on .mn-bg shows; under reduced motion it holds still.
+  const mesh = document.querySelector<HTMLCanvasElement>(".mn-bg__mesh");
+  const gl = mesh?.getContext("webgl", { antialias: false, alpha: false });
+  if (mesh && gl) {
+    const css = getComputedStyle(document.documentElement);
+    const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+    probe.canvas.width = probe.canvas.height = 1;
+    // Any CSS colour (the tokens are oklch) to 0..1 sRGB, by painting one pixel.
+    const rgb = (name: string) => {
+      probe.fillStyle = css.getPropertyValue(name).trim();
+      probe.fillRect(0, 0, 1, 1);
+      const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
+      return [r / 255, g / 255, b / 255];
+    };
+    const vert = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }";
+    const frag = `
+      precision highp float;
+      uniform vec2 res; uniform float t;
+      uniform vec3 cBg; uniform vec3 cDeep; uniform vec3 cMid; uniform vec3 cLight; uniform vec3 cIce;
+      // Smooth union: two shapes melt into each other over a distance k.
+      float smin(float a, float b, float k){
+        float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+        return mix(b, a, h) - k * h * (1.0 - h);
+      }
+      float drop(vec2 p, vec2 c, float r, float i){
+        c += 0.03 * vec2(sin(t * 0.02 + i * 2.1), cos(t * 0.017 + i * 1.3));
+        return length(p - c) - r;
+      }
+      // Signed distance to the liquid: negative inside. x is measured from the right edge.
+      float liquid(vec2 p){
+        float d = drop(p, vec2( 0.14, 0.64), 0.42, 1.0);
+        d = smin(d, drop(p, vec2( 0.00, 0.20), 0.30, 2.0), 0.34);
+        d = smin(d, drop(p, vec2(-0.2, 0.46), 0.15, 3.0), 0.45);
+        d = smin(d, drop(p, vec2(-0.08, 1.02), 0.20, 4.0), 0.3);
+        return d;
+      }
+      // How far out of focus the rim is at this height: only a short stretch near the top is sharp.
+      float blur(float y){
+        return clamp(smoothstep(0.74, 0.22, y) + smoothstep(0.8, 1.0, y) * 0.85, 0.0, 1.0);
+      }
+      // Thickness: a dome that rises from the rim and levels off. Where the rim is out of
+      // focus it starts flat instead, so no hard line shows through the blur.
+      float height(vec2 p){
+        float x = clamp(-liquid(p) / 0.19, 0.0, 1.0);
+        return mix(sin(x * 1.5708), x * x * (3.0 - 2.0 * x), blur(p.y));
+      }
+      void main(){
+        vec2 uv = gl_FragCoord.xy / res;
+        float a = res.x / res.y;
+        float wide = clamp((a - 0.6) / 0.8, 0.0, 1.0);
+        vec2 p = vec2((uv.x - 1.0) * a / mix(0.6, 1.0, wide), uv.y);
+        float d = liquid(p);
+        float h = height(p);
+        // A wide sample for the slope keeps the surface smooth, with no creases where shapes join.
+        vec2 e = vec2(0.03, 0.0);
+        vec3 n = normalize(vec3(height(p - e.xy) - height(p + e.xy), height(p - e.yx) - height(p + e.yx), 0.22));
+        vec3 light = normalize(vec3(-0.5, 0.6, 0.62));
+        float diff = dot(n, light);
+        // One clean gradient through the body, bottom to top, nudged by the light.
+        float g = clamp(0.12 + 0.62 * uv.y + 0.5 * (diff - 0.55) + 0.12 * h, 0.0, 1.0);
+        vec3 col = mix(cDeep, cMid, smoothstep(0.0, 0.55, g));
+        col = mix(col, cLight, smoothstep(0.45, 1.0, g) * mix(0.6, 1.0, wide));
+        // Depth of field: only a short stretch of the rim near the top is in focus;
+        // it drifts well out of focus below that, and above it too.
+        float soft = blur(uv.y);
+        // The rim falls into shadow, which is what makes it read as thick (less so where it is blurred).
+        col = mix(col, cDeep, pow(1.0 - h, 2.5) * mix(0.85, 0.3, soft));
+        float shine = pow(max(dot(n, normalize(light + vec3(0.0, 0.0, 1.0))), 0.0), 14.0);
+        col = mix(col, cIce, max(shine - 0.25, 0.0) * 0.6 * wide);
+        float glow = exp(-max(d, 0.0) * 9.0) * 0.22 * (1.0 - soft);
+        float w = mix(1.5 / res.y, 0.17, soft);
+        float edge = smoothstep(w, -w, d);
+        gl_FragColor = vec4(mix(mix(cBg, cDeep, glow), col, edge), 1.0);
+      }`;
+    const shader = (type: number, src: string) => {
+      const sh = gl.createShader(type)!;
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    };
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, shader(gl.VERTEX_SHADER, vert));
+    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, frag));
+    gl.linkProgram(prog);
+    if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, "p");
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const u = (n: string) => gl.getUniformLocation(prog, n);
+      const tones: [string, string][] = [["cBg", "--bg"], ["cDeep", "--shape-deep"], ["cMid", "--shape-mid"], ["cLight", "--shape-light"], ["cIce", "--shape-ice"]];
+      for (const [name, token] of tones) gl.uniform3fv(u(name), rgb(token));
+      const uRes = u("res"), uT = u("t");
+
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const draw = (t: number) => {
+        const w = Math.max(64, Math.round(window.innerWidth / 1.5));
+        const h = Math.max(64, Math.round(window.innerHeight / 1.5));
+        if (mesh.width !== w || mesh.height !== h) { mesh.width = w; mesh.height = h; gl.viewport(0, 0, w, h); }
+        gl.uniform2f(uRes, w, h);
+        gl.uniform1f(uT, t);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      let last = 0;
+      const loop = (now: number) => {
+        if (now - last > 30) {
+          last = now;
+          draw(now / 1000);
+        }
+        if (!still.matches) requestAnimationFrame(loop);
+      };
+      draw(0);
+      if (!still.matches) requestAnimationFrame(loop);
+      window.addEventListener("resize", () => draw(last / 1000));
+    }
+  }
+
   // The clock: the local time where Akbar works, once a minute.
   for (const el of document.querySelectorAll<HTMLTimeElement>(".mn-clock time")) {
     const fmt = new Intl.DateTimeFormat("en-US", { timeZone: el.dataset.zone, hour: "2-digit", minute: "2-digit" });
@@ -148,5 +347,120 @@ const year = new Date().getFullYear();
       window.setTimeout(tick, 60000 - (now.getTime() % 60000));
     };
     tick();
+  }
+
+  // Project peek: hovering a project row floats a preview beside the pointer and steps
+  // through that project's pictures. Mouse only; touch screens keep the plain list.
+  const rows = document.querySelectorAll<HTMLElement>("[data-peek]");
+  if (rows.length && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const peek = document.createElement("div");
+    peek.className = "mn-peek";
+    peek.setAttribute("aria-hidden", "true");
+    const layers = [new Image(), new Image()];
+    layers.forEach((img) => { img.alt = ""; peek.append(img); });
+    document.body.append(peek);
+    let pics: string[] = [], at = 0, top = 0, timer = 0;
+    const show = (src: string) => {
+      top = 1 - top;
+      layers[top].src = src;
+      layers[top].classList.add("is-on");
+      layers[1 - top].classList.remove("is-on");
+    };
+    const place = (e: PointerEvent) => {
+      const w = peek.offsetWidth, h = peek.offsetHeight, gap = 20;
+      let x = e.clientX + gap, y = e.clientY - h / 2;
+      if (x + w > window.innerWidth - 8) x = e.clientX - gap - w;
+      y = Math.max(8, Math.min(y, window.innerHeight - h - 8));
+      peek.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    };
+    rows.forEach((row) => {
+      row.addEventListener("pointerenter", (e) => {
+        pics = JSON.parse(row.dataset.peek || "[]");
+        if (!pics.length) return;
+        pics.forEach((src) => { new Image().src = src; });
+        at = 0; show(pics[0]); place(e);
+        peek.classList.add("is-on");
+        clearInterval(timer);
+        if (pics.length > 1 && !still) timer = window.setInterval(() => { at = (at + 1) % pics.length; show(pics[at]); }, 1400);
+      });
+      row.addEventListener("pointermove", place);
+      row.addEventListener("pointerleave", () => { clearInterval(timer); peek.classList.remove("is-on"); });
+    });
+  }
+
+  // Testimonials: the two arrows step the row one card at a time.
+  const quotes = document.querySelector<HTMLElement>(".mn-quotes");
+  // Which side of the testimonial strip still has cards out of view, for the edge fade.
+  const markQuotes = () => {
+    if (!quotes) return;
+    const max = quotes.scrollWidth - quotes.clientWidth;
+    const x = quotes.scrollLeft;
+    quotes.dataset.at = max <= 1 ? "all" : x <= 1 ? "start" : x >= max - 1 ? "end" : "mid";
+  };
+  quotes?.addEventListener("scroll", markQuotes, { passive: true });
+  window.addEventListener("resize", markQuotes);
+  markQuotes();
+  document.querySelectorAll<HTMLButtonElement>("[data-quotes]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const card = quotes?.querySelector<HTMLElement>(".mn-quote");
+      if (!quotes || !card) return;
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      quotes.scrollBy({ left: Number(btn.dataset.quotes) * (card.offsetWidth + 12), behavior: calm ? "auto" : "smooth" });
+    });
+  });
+
+  // Contact me: a small menu (WhatsApp, email, schedule). Closes on Escape, on a click outside,
+  // and after picking an option. Without scripting it is a plain <details> with ordinary links.
+  const contact = document.querySelector<HTMLDetailsElement>(".mn-contact");
+  if (contact) {
+    document.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement;
+      if (!contact.open) return;
+      if (!contact.contains(t) || t.closest(".mn-menu a")) contact.open = false;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && contact.open) { contact.open = false; contact.querySelector("summary")?.focus(); }
+    });
+  }
+
+  // Scheduling: cal.com's own embed, opened as a popup over the page. The embed script is fetched
+  // the first time the contact menu opens or a schedule link is used. Without scripting the link opens cal.com.
+  const bookLinks = document.querySelectorAll<HTMLAnchorElement>("[data-book]");
+  if (bookLinks.length) {
+    const w = window as any;
+    const ready = () => {
+      if (w.Cal?.ns?.book) return;
+      const src = "https://app.cal.com/embed/embed.js";
+      w.Cal = w.Cal || function (...ar: any[]) {
+        const cal = w.Cal;
+        if (!cal.loaded) {
+          cal.ns = {}; cal.q = cal.q || [];
+          document.head.appendChild(document.createElement("script")).src = src;
+          cal.loaded = true;
+        }
+        if (ar[0] === "init") {
+          const api: any = function (...a: any[]) { api.q.push(a); };
+          const ns = ar[1];
+          api.q = api.q || [];
+          if (typeof ns === "string") {
+            cal.ns[ns] = cal.ns[ns] || api;
+            cal.ns[ns].q.push(ar);
+            cal.q.push(["initNamespace", ns]);
+          } else cal.q.push(ar);
+          return;
+        }
+        cal.q.push(ar);
+      };
+      w.Cal("init", "book", { origin: "https://app.cal.com" });
+      w.Cal.ns.book("ui", { theme: "dark", layout: "month_view", hideEventTypeDetails: false });
+    };
+    contact?.addEventListener("toggle", () => { if (contact.open) ready(); });
+    bookLinks.forEach((a) => a.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      ready();
+      w.Cal.ns.book("modal", { calLink: a.dataset.book, config: { layout: "month_view", theme: "dark" } });
+    }));
   }
 </script>

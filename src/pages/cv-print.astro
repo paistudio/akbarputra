@@ -1,0 +1,181 @@
+---
+// The source of the CV PDF. Visitors get public/cv.pdf (Read my CV on the home page opens it in the
+// browser's PDF viewer); `npm run cv:pdf` prints that file from this page. Content comes from src/data/cv.ts.
+// Open /cv-print to preview the sheets while editing. It is not linked and is marked noindex.
+import Minimal from "../layouts/Minimal.astro";
+import { site } from "../data/site";
+import { cv } from "../data/cv";
+
+const upwork = site.socials.find((s) => s.label === "Upwork")?.url;
+const linkedin = site.socials.find((s) => s.label === "LinkedIn")?.url;
+const host = site.url.replace(/^https?:\/\//, "");
+---
+
+<Minimal noindex title={`CV, ${site.name}`} description={`The CV of ${site.name}: ${cv.title}.`}>
+  <div class="mn-bg" aria-hidden="true"></div>
+
+  <main class="mn cv">
+    <header class="mn-top cv-bar">
+      <a class="mn-btn" href="/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+        Home
+      </a>
+      <a class="mn-btn mn-btn--primary" href={site.cv} download={`${site.name.replace(/\s+/g, "-")}-CV.pdf`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>
+        Download PDF
+      </a>
+    </header>
+
+    <div class="cv-pages">
+    <article class="cv-sheet">
+      <header class="cv-head">
+        <h1 class="mn-hello">{site.name}</h1>
+        <p class="cv-title">{cv.title}</p>
+        <ul class="cv-contact">
+          <li>{cv.location}</li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={site.url}>{host}</a></li>
+          {upwork && <li><a href={upwork}>Upwork profile</a></li>}
+          {linkedin && <li><a href={linkedin}>LinkedIn</a></li>}
+        </ul>
+      </header>
+
+      <section class="mn-sec" aria-labelledby="cv-summary">
+        <h2 id="cv-summary" class="mn-label">Summary</h2>
+        <p class="cv-text">{cv.summary}</p>
+      </section>
+
+      <section class="mn-sec" aria-labelledby="cv-exp">
+        <div class="mn-sec__head"><h2 id="cv-exp" class="mn-label">Experience</h2></div>
+        <div class="mn-sec__body"><ol class="cv-list">
+          {cv.experience.map((job) => (
+            <li class="cv-item">
+              <p class="cv-years">{job.years}</p>
+              <div class="cv-body">
+                <h3 class="cv-role">{job.role}</h3>
+                <p class="cv-org">{job.company}</p>
+                <ul class="cv-points">{job.points.map((pt) => <li>{pt}</li>)}</ul>
+              </div>
+            </li>
+          ))}
+        </ol></div>
+      </section>
+
+      <section class="mn-sec" aria-labelledby="cv-projects">
+        <div class="mn-sec__head"><h2 id="cv-projects" class="mn-label">Selected projects</h2></div>
+        <div class="mn-sec__body"><ul class="cv-list">
+          {cv.projects.map((p) => (
+            <li class="cv-item">
+              <h3 class="cv-role">{p.url ? <a href={p.url}>{p.name}</a> : p.name}</h3>
+              <p class="cv-body cv-text">{p.line}</p>
+            </li>
+          ))}
+        </ul></div>
+      </section>
+
+      <section class="mn-sec" aria-labelledby="cv-skills">
+        <div class="mn-sec__head"><h2 id="cv-skills" class="mn-label">Skills</h2></div>
+        <div class="mn-sec__body"><dl class="cv-list">
+          {cv.skills.map((s) => (
+            <div class="cv-item">
+              <dt class="cv-role">{s.group}</dt>
+              <dd class="cv-body cv-text">{s.items.join(", ")}</dd>
+            </div>
+          ))}
+          <div class="cv-item">
+            <dt class="cv-role">Languages</dt>
+            <dd class="cv-body cv-text">{cv.languages.join(", ")}</dd>
+          </div>
+        </dl></div>
+      </section>
+
+      {cv.certifications.length > 0 && (
+        <section class="mn-sec" aria-labelledby="cv-cert">
+          <div class="mn-sec__head"><h2 id="cv-cert" class="mn-label">Training</h2></div>
+          <div class="mn-sec__body"><ul class="cv-list">
+            {cv.certifications.map((c) => (
+              <li class="cv-item">
+                <p class="cv-years">{c.year}</p>
+                <div class="cv-body">
+                  <h3 class="cv-role">{c.name}</h3>
+                  <p class="cv-org">{c.issuer}</p>
+                </div>
+              </li>
+            ))}
+          </ul></div>
+        </section>
+      )}
+
+      {cv.education.length > 0 && (
+        <section class="mn-sec" aria-labelledby="cv-edu">
+          <div class="mn-sec__head"><h2 id="cv-edu" class="mn-label">Education</h2></div>
+          <div class="mn-sec__body"><ul class="cv-list">
+            {cv.education.map((e) => (
+              <li class="cv-item">
+                <p class="cv-years">{e.years}</p>
+                <div class="cv-body">
+                  <h3 class="cv-role">{e.degree}</h3>
+                  <p class="cv-org">{e.school}</p>
+                </div>
+              </li>
+            ))}
+          </ul></div>
+        </section>
+      )}
+    </article>
+    </div>
+  </main>
+</Minimal>
+
+<script>
+  // Lays the CV out as A4 sheets, the same pages the PDF prints: when a section runs past the bottom of
+  // a sheet, the entries that do not fit continue on a new one. On a narrow screen the sheets are scaled down to fit, never reflowed.
+  // Without scripting the CV is one long sheet and the browser breaks pages itself when printing.
+  const pages = document.querySelector<HTMLElement>(".cv-pages");
+  if (pages) {
+    const paginate = () => {
+      let sheet = pages.querySelector<HTMLElement>(".cv-sheet");
+      for (let guard = 0; sheet && guard < 40; guard++) {
+        const page = sheet;
+        const cs = getComputedStyle(page);
+        const padTop = parseFloat(cs.paddingTop);
+        const room = parseFloat(cs.minHeight) - padTop - parseFloat(cs.paddingBottom) - 8;
+        const over = (el: HTMLElement) => el.offsetTop - page.offsetTop - padTop + el.offsetHeight > room;
+        const blocks = [...page.children] as HTMLElement[];
+        const at = blocks.findIndex(over);
+        if (at < 0) break;
+        // Split the overflowing section between two of its entries when it has any; otherwise move it whole.
+        const block = blocks[at];
+        const list = block.querySelector<HTMLElement>(".cv-list");
+        const items = list ? ([...list.children] as HTMLElement[]) : [];
+        const cut = items.findIndex(over);
+        const next = document.createElement("article");
+        next.className = "cv-sheet";
+        if (list && cut > 0) {
+          const rest = block.cloneNode(false) as HTMLElement;
+          rest.removeAttribute("aria-labelledby");
+          const body = document.createElement("div");
+          body.className = "mn-sec__body";
+          const more = list.cloneNode(false) as HTMLElement;
+          more.append(...items.slice(cut));
+          body.append(more);
+          rest.append(body);
+          next.append(rest, ...blocks.slice(at + 1));
+        } else if (at > 0) {
+          next.append(...blocks.slice(at));
+        } else break;
+        page.after(next);
+        sheet = next;
+      }
+    };
+    const fit = () => {
+      const box = pages.parentElement!;
+      const cs = getComputedStyle(box);
+      const free = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      pages.style.zoom = "1";
+      pages.style.zoom = String(Math.min(1, free / pages.offsetWidth));
+    };
+    document.fonts.ready.then(() => { paginate(); fit(); });
+    window.addEventListener("resize", fit);
+  }
+</script>

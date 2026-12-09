@@ -4,6 +4,8 @@ export const site = {
   name: "Akbar Putra",
   initials: "AP",
   email: "hello@akbarputra.com", // TODO: confirm the real address
+  // WhatsApp number, digits only with country code (taken from paistudio.co). Empty hides the option.
+  whatsapp: "6282233443399",
   url: "https://akbarputra.com",
   description:
     "Akbar Putra builds AI automation and SaaS products that run in production: n8n, Supabase, Next.js and Bubble, designed by a former UX lead.",
@@ -12,70 +14,81 @@ export const site = {
   clock: { zone: "Asia/Jakarta", city: "Sidoarjo", label: "GMT+7" },
 
   // Your portrait in public/, e.g. "/me.jpg". Empty shows your initials.
-  photo: "", // TODO: add a portrait
-  cv: "/cv.pdf", // TODO: add public/cv.pdf
+  photo: "/avatar.jpg",
+  // The CV as a PDF, opened by Read my CV. Content is in src/data/cv.ts; rebuild the file with `npm run cv:pdf`.
+  cv: "/cv.pdf",
 
   intro: {
     hello: "Halo, I’m Akbar.",
     line: "I build AI automations and SaaS products that run in production.",
+    // An optional separate line above the About paragraph (role label, availability). Both are now part of `about`; empty hides the line.
+    role: "",
+    open: "",
   },
   // The About paragraph. {mekari} and {upwork} become links.
   about:
-    "Before building, I spent five years leading UX at {mekari}. Today I run Paistudio, a Bubble Agency Partner, and I’m Top Rated on {upwork} with 100% Job Success across 30 projects.",
+    "I’m a product builder across UX design, engineering and AI automation, with 15 years in digital products, five of them in UX design at {mekari}. Today I run Paistudio, a Bubble Agency Partner, and I’m Top Rated on {upwork} with 100% Job Success across 30 projects. I’m open to client projects, contract roles and full-time roles, remote.",
 
-  // Toolkit icons: slugs from the simple-icons set.
-  toolkit: ["n8n", "Claude", "Supabase", "Next.js", "Figma"],
+  // Toolkit. Each name needs an icon in Page.astro (simple-icons, plus Bubble's own mark); one without shows as text only.
+  toolkit: ["n8n", "Claude", "Supabase", "Next.js", "Bubble.io", "Figma"],
 
-  // Work experience, newest first.
+  // Work experience, newest first, from LinkedIn (the CV in cv.ts has the full detail). `note` is one short line of scope under the role.
+  // `logo` is a square image in public/logos/ (for example
+  // "/logos/mekari.png"); a row without one shows the company's first letter instead.
   experience: [
-    { years: "2022 – now", role: "Founder, Bubble and SaaS builder", company: "Paistudio" },
-    { years: "2018 – 2023", role: "Lead UX Designer", company: "Mekari" },
-    { years: "2016 – 2018", role: "Front-end and Mobile Lead", company: "Sleekr" },
-    { years: "2015 – 2016", role: "Front-end Developer", company: "Harnods" },
+    { years: "2023 – now", role: "Founder and Director", company: "Paistudio", logo: "/logos/paistudio.png", note: "Bubble Agency Partner, Top Rated on Upwork" },
+    { years: "2018 – 2023", role: "Lead UI/UX Designer", company: "Mekari", logo: "/logos/mekari.png", note: "Top 1 Mekari Culture Awardee 2023, created the Pixel design system" },
+    { years: "2016 – 2018", role: "Lead Front-end and Mobile Engineer", company: "Sleekr", logo: "/logos/sleekr.png", note: "Led the front-end team, then the React Native app team" },
+    { years: "2015 – 2016", role: "Front-end Developer", company: "Harnods", logo: "/logos/harnods.svg", note: "" },
+    { years: "2014 – 2015", role: "Web Designer and Front-end Developer", company: "Jakarta Denshi", logo: "", note: "" },
+    { years: "2011 – 2014", role: "Web Designer and Front-end Developer", company: "DheZign", logo: "", note: "Sites for Mito, Campina, Asus, Telkomsel and Lenovo" },
   ],
 
-  // Projects, newest first. The first one is also the large showcase. Images in public/work/.
+  // Projects, newest first, shown as a list with small thumbnails. Images in public/work/.
+  // `icon` is a square project icon in public/icons/ (for example "/icons/moonion.png");
+  // a project without one shows its first letter instead.
+  // `iconDark: true` puts a transparent icon on a black tile instead of a white one.
+  // `url` adds a small link icon beside the name that opens the project.
+  // `did` is your own part in the project, from your Upwork portfolio. Add a result or number you can stand behind.
+  // `gallery` holds extra pictures in public/work/ that the hover preview steps through after `image`.
   projects: [
     {
       name: "Moonion",
-      line: "Learning game for kids, React Native and Supabase",
+      line: "AI learning app for kids",
+      did: "Full-stack: design, React Native app, Supabase and AI pipeline, launched on Google Play",
       summary: "A learning game for kids on Google Play: each child answers AI-written quizzes and grows a monster from egg to adult.",
-      image: "/work/moonion.jpg",
-      url: "", // TODO: the Google Play link
+      image: "/work/moonion.jpg", icon: "/icons/moonion.png", gallery: ["/work/moonion-2.jpg", "/work/moonion-3.jpg", "/work/moonion-4.jpg"],
+      url: "https://playmoonion.com",
     },
-    { name: "AI Lead Inbox", line: "WhatsApp, web chat, Supabase, Next.js", summary: "", image: "/work/lead-inbox.jpg", url: "" },
-    { name: "Zordon", line: "Google Chat assistant, n8n, Gemini", summary: "", image: "/work/zordon.jpg", url: "" },
-    { name: "Contract Checker", line: "Legal SaaS, RAG, Bubble", summary: "", image: "/work/contract-checker.jpg", url: "" },
-    { name: "OzAnimart", line: "Framer website redesign", summary: "", image: "/work/ozanimart.jpg", url: "" },
+    { name: "Qustomer", line: "AI lead handling and booking platform", did: "Full-stack: architecture, back end, AI integration and UI, on Next.js and Supabase", summary: "", image: "/work/lead-inbox.jpg", icon: "/icons/qustomer.png", iconDark: true, gallery: ["/work/lead-inbox-2.jpg", "/work/lead-inbox-3.jpg", "/work/lead-inbox-4.jpg", "/work/lead-inbox-5.jpg"], url: "https://qustomer.id" },
+    { name: "AEdigo", line: "Multi-sided service marketplace", did: "Product design and Bubble build: multi-role flows, database, matching and payments", summary: "", image: "/work/aedigo.jpg", icon: "", gallery: ["/work/aedigo-2.jpg", "/work/aedigo-3.jpg", "/work/aedigo-4.jpg"], url: "https://aedigo.com" },
+    { name: "Lawservice", line: "AI contract-checking SaaS for a law firm", did: "UX and UI, Bubble front end, n8n and Gemini back end with RAG", summary: "", image: "/work/contract-checker.jpg", icon: "/icons/lawservice.png", iconDark: true, gallery: ["/work/contract-checker-2.jpg", "/work/contract-checker-3.jpg", "/work/contract-checker-4.jpg"], url: "" },
+    { name: "Surte Global", line: "Sourcing platform for importers", did: "Full-stack: UI/UX design and no-code build on Bubble.io", summary: "", image: "/work/surte.jpg", icon: "", gallery: ["/work/surte-2.jpg", "/work/surte-3.jpg"], url: "https://surteglobal.com" },
   ],
 
-  // Real client reviews from Upwork, with the job they were left on.
+  // Client testimonials. `source` is where the feedback was given ("Upwork" or "Contra") and `url` an
+  // optional link to it. `rating` is the stars the client gave (out of 5); 0 hides the stars.
   testimonials: [
-    { quote: "Akbar built the first version of my platform and was a pleasure to work with throughout.", name: "Marketplace founder", role: "on Upwork, 2026" },
-    { quote: "Akbar was great to work with. He has the knowledge to do anything we asked for. Definitely will work with him again.", name: "SaaS MVP client", role: "on Upwork, 2026" },
-    { quote: "Akbar has an eye for UI/UX design. I really enjoy working with him!", name: "EZ Docs", role: "on Upwork, 2024" },
+    { quote: "Paistudio built the first version of my platform and was a pleasure to work with throughout. He executed what I asked clearly and reliably, communicated well, and was easy to collaborate with. Happy to recommend him. Thanks for getting us off the ground", name: "Richie F.", role: "Founder, WWAAVE", rating: 5, source: "Upwork", url: "https://www.upwork.com/freelancers/appai" },
+    { quote: "It has been a great experience working together. Very professional, detail-oriented, and always responsive to feedback. Delivered high-quality work on time and helped improve the project efficiently. Highly recommended!", name: "Sittiporn C.", role: "Founder, AI Lawfirm", rating: 5, source: "Contra", url: "" }, // TODO: your Contra profile link
+    // From Upwork: 5-star feedback on the "Bubble.io MVP" contract (May 2025 to March 2026). Name and company given by Akbar.
+    { quote: "Akbar was great to work with. He has the knowledge to do anything we asked for. Definitely will work with him again.", name: "Omar A.", role: "Founder, AEdigo", rating: 5, source: "Upwork", url: "https://www.upwork.com/freelancers/appai" },
   ],
 
-  // Teams and clients from your public portfolio and work history.
+  // Clients from your public portfolio (employers are in `experience`).
   // `logo` is an SVG or PNG in public/clients/; without one the name is shown as text.
-  clients: [
-    { name: "Mekari", logo: "" },
-    { name: "Sleekr", logo: "" },
-    { name: "OzAnimart", logo: "" },
-    { name: "ReplyRabbit", logo: "" },
-    { name: "Vodio", logo: "" },
-    { name: "Poteq", logo: "" },
-  ],
+  // Empty hides the row.
+  clients: [] as { name: string; logo: string }[],
 
-  // Your cal.com link without the domain, e.g. "akbarputra/30min". Empty shows a slot.
-  cal: "", // TODO
+  // Your cal.com link without the domain. Opens as a popup from Contact me. Empty hides the option.
+  cal: "appai/free-call",
 
   // Footer links. Only the ones with a url are shown.
   socials: [
     { label: "Upwork", url: "https://www.upwork.com/freelancers/appai" },
-    { label: "LinkedIn", url: "" }, // TODO
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/appai/" },
     { label: "GitHub", url: "" }, // TODO
-    { label: "Instagram", url: "" }, // TODO
+    { label: "Instagram", url: "https://www.instagram.com/appai/" },
   ],
 };
 
