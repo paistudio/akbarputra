@@ -7,8 +7,19 @@ export const site = {
   // WhatsApp number, digits only with country code (taken from paistudio.co). Empty hides the option.
   whatsapp: "6282233443399",
   url: "https://akbarputra.com",
+  // Shown in the browser tab and as the headline of a search result (keep it under about 60 characters).
+  title: "Akbar Putra | AI Automation and SaaS Product Builder",
+  // The search-result snippet (about 150 characters).
   description:
-    "Akbar Putra builds AI automation and SaaS products that run in production: n8n, Supabase, Next.js and Bubble, designed by a former UX lead.",
+    "Akbar Putra builds AI automations and SaaS products that run in production with n8n, Supabase, Next.js and Bubble. Former UX lead, Top Rated on Upwork.",
+  // Role and employer for search engines' structured data.
+  jobTitle: "AI Automation and SaaS Product Builder",
+  company: { name: "Paistudio", url: "https://paistudio.co" },
+  // The picture shown when the site is shared (1200 x 630). Rebuild it with `npm run og`.
+  ogImage: "/og.jpg",
+  // `ga` is the Google Analytics 4 measurement ID ("G-…") and `gtm` the Google Tag Manager container ("GTM-…").
+  // Either can be empty. If the GTM container already fires GA4, empty `ga` so visits are not counted twice.
+  analytics: { ga: "", gtm: "GTM-K5NLB27V" },
 
   // Local time shown in the header. IANA zone name, the city and the label beside it.
   clock: { zone: "Asia/Jakarta", city: "Sidoarjo", label: "GMT+7" },
@@ -61,7 +72,7 @@ export const site = {
       url: "https://playmoonion.com",
     },
     { name: "Qustomer", line: "AI lead handling and booking platform", did: "Full-stack: architecture, back end, AI integration and UI, on Next.js and Supabase", summary: "", image: "/work/lead-inbox.jpg", icon: "/icons/qustomer.png", iconDark: true, gallery: ["/work/lead-inbox-2.jpg", "/work/lead-inbox-3.jpg", "/work/lead-inbox-4.jpg", "/work/lead-inbox-5.jpg"], url: "https://qustomer.id" },
-    { name: "AEdigo", line: "Multi-sided service marketplace", did: "Product design and Bubble build: multi-role flows, database, matching and payments", summary: "", image: "/work/aedigo.jpg", icon: "", gallery: ["/work/aedigo-2.jpg", "/work/aedigo-3.jpg", "/work/aedigo-4.jpg"], url: "https://aedigo.com" },
+    { name: "AEdigo", line: "Multi-sided construction service marketplace", did: "Product design and Bubble build: multi-role flows, database, matching and payments", summary: "", image: "/work/aedigo.jpg", icon: "", gallery: ["/work/aedigo-2.jpg", "/work/aedigo-3.jpg", "/work/aedigo-4.jpg"], url: "https://aedigo.com" },
     { name: "Lawservice", line: "AI contract-checking SaaS for a law firm", did: "UX and UI, Bubble front end, n8n and Gemini back end with RAG", summary: "", image: "/work/contract-checker.jpg", icon: "/icons/lawservice.png", iconDark: true, gallery: ["/work/contract-checker-2.jpg", "/work/contract-checker-3.jpg", "/work/contract-checker-4.jpg"], url: "" },
     { name: "Surte Global", line: "Sourcing platform for importers", did: "Full-stack: UI/UX design and no-code build on Bubble.io", summary: "", image: "/work/surte.jpg", icon: "", gallery: ["/work/surte-2.jpg", "/work/surte-3.jpg"], url: "https://surteglobal.com" },
   ],
