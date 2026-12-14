@@ -3,11 +3,11 @@
 import { site } from "./site";
 
 export const cv = {
-  title: "AI Automation and SaaS Product Builder",
+  title: "Freelance AI Automation Specialist",
   location: "Sidoarjo, East Java, Indonesia",
 
   summary:
-    "Product builder with 15 years in digital products: front-end and mobile engineering first, then five years of UX design at Mekari, where I led design for the Talenta HRIS and Platform and Growth tribes. I now run Paistudio, a registered Bubble Agency Partner, building AI automations and SaaS products that run in production. Top Rated on Upwork with 100% Job Success across 30 projects.",
+    "Freelance AI automation specialist. I connect payments, messaging, email and AI into workflows with n8n, and build the SaaS back ends and front ends around them when a project needs one. 15 years in digital products, covering the full process from product architecture and UX design to development: front-end and mobile engineering first, then five years at Mekari, where I led design for the Talenta HRIS and Platform and Growth tribes. Top Rated on Upwork with 100% Job Success across 30 projects.",
 
   // Newest first, from LinkedIn. `points` are short and factual; add results and numbers you can stand behind.
   experience: [

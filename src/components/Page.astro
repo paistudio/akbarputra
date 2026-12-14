@@ -1,7 +1,7 @@
 ---
 // The whole home page: side-labelled sections on a dark mesh gradient with grain and frosted glass, serif heads. Content comes from site.ts.
 import { site, links } from "../data/site";
-import { siN8n, siSupabase, siNextdotjs, siClaude, siFigma, siUpwork, siWhatsapp } from "simple-icons";
+import { siN8n, siSupabase, siNextdotjs, siClaude, siFigma, siUpwork, siWhatsapp, siGooglegemini, siStripe, siTelegram, siGmail, siAirtable } from "simple-icons";
 
 // Bubble is not in the simple-icons set: this is the mark from bubble.io (the "b" and its dot), on its own 14px grid.
 const bubbleMark = {
@@ -10,12 +10,16 @@ const bubbleMark = {
 };
 const icons: Record<string, { path: string; viewBox?: string }> = {
   "n8n": siN8n, "Claude": siClaude, "Supabase": siSupabase, "Next.js": siNextdotjs, "Figma": siFigma, "Bubble.io": bubbleMark,
+  "Gemini": siGooglegemini, "Stripe": siStripe, "WhatsApp": siWhatsapp, "Telegram": siTelegram, "Gmail": siGmail, "Airtable": siAirtable,
 };
 // Where a testimonial was given: the platform's own mark. Contra's star is the path contra.com uses for its logo.
 const sourceIcons: Record<string, string> = {
   Upwork: siUpwork.path,
   Contra: "M10.5 0L9.93168 2.85907C9.22181 6.4302 6.4302 9.22181 2.85907 9.93168L0 10.5V13.5L2.85907 14.0683C6.43019 14.7782 9.22181 17.5698 9.93168 21.1409L10.5 24H13.5L14.0683 21.1409C14.7782 17.5698 17.5698 14.7782 21.1409 14.0683L24 13.5V10.5L21.1409 9.93168C17.5698 9.22181 14.7782 6.4302 14.0683 2.85907L13.5 0H10.5Z",
 };
+// The automation cards, split into two rows that drift in opposite directions.
+const autoHalf = Math.ceil(site.automations.length / 2);
+const autoRows = [site.automations.slice(0, autoHalf), site.automations.slice(autoHalf)].filter((r) => r.length > 0);
 const toolkit = site.toolkit.map((t) => ({ label: t, path: icons[t]?.path, viewBox: icons[t]?.viewBox ?? "0 0 24 24" }));
 
 // The About paragraph, with {key} turned into links from `links`.
@@ -84,12 +88,17 @@ const year = new Date().getFullYear();
         <a class="mn-btn" href={site.cv} target="_blank" rel="noopener">Read my CV</a>
       </div>
     </div>
-    {site.photo && <img class="mn-portrait" src={site.photo} alt={`Portrait of ${site.name}`} width="480" height="480" fetchpriority="high" />}
+    {site.photo && (
+      <p class="mn-photo">
+        <img class="mn-portrait" src={site.photo} alt={`Portrait of ${site.name}`} width="480" height="480" fetchpriority="high" />
+        {site.intro.badge && <span class="mn-badge">{site.intro.badge}</span>}
+      </p>
+    )}
   </section>
 
   <section class="mn-sec mn-sec--plain" aria-label="About">
     <div class="mn-sec__body">
-      {(site.intro.role || site.intro.open) && <p class="mn-fit">{site.intro.role} {site.intro.open}</p>}
+      {site.intro.role && <p class="mn-fit">{site.intro.role}</p>}
       <p class="mn-lede">{aboutParts.map((p) => (p.href ? <a href={p.href}>{p.text}</a> : p.text))}</p>
       <div class="mn-kit">
         <p class="mn-label mn-label--sub">My toolkit</p>
@@ -104,6 +113,38 @@ const year = new Date().getFullYear();
       </div>
     </div>
   </section>
+
+  {site.automations.length > 0 && (
+    <section class="mn-sec" aria-labelledby="mn-auto">
+      <div class="mn-sec__head"><h2 id="mn-auto" class="mn-label">Automations I’ve built</h2></div>
+      <div class="mn-sec__body">
+        {/* Two rows that drift in opposite directions. Each list is rendered twice so the loop has no seam; the copy is hidden from screen readers. */}
+        <div class="mn-marquees">
+          {autoRows.map((row, r) => (
+            <div class:list={["mn-marquee", r % 2 === 1 && "mn-marquee--rev"]} tabindex="0" role="group" aria-label={`Automations, row ${r + 1}, moving sideways; hover or focus to pause`}>
+              <div class="mn-marquee__track">
+                {[false, true].map((copy) => (
+                  <ul class:list={["mn-autos", copy && "mn-autos--copy"]} aria-hidden={copy ? "true" : undefined}>
+                    {row.map((a) => (
+                      <li class="mn-auto mn-glass">
+                        {a.tools.some((t) => icons[t]) && (<ul class="mn-auto__tools" aria-label={copy ? undefined : `Built with ${a.tools.join(", ")}`}>
+                          {a.tools.filter((t) => icons[t]).map((t) => (
+                            <li title={t}><svg viewBox={icons[t].viewBox ?? "0 0 24 24"} aria-hidden="true" class="mn-brand"><path d={icons[t].path} /></svg></li>
+                          ))}
+                        </ul>)}
+                        <h3 class="mn-auto__title">{a.title}</h3>
+                        <p class="mn-auto__text">{a.text}</p>
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
 
   <section id="projects" class="mn-sec" aria-labelledby="mn-proj">
     <div class="mn-sec__head">
