@@ -12,6 +12,16 @@ const icons: Record<string, { path: string; viewBox?: string }> = {
   "n8n": siN8n, "Claude": siClaude, "Supabase": siSupabase, "Next.js": siNextdotjs, "Figma": siFigma, "Bubble.io": bubbleMark,
   "Gemini": siGooglegemini, "Stripe": siStripe, "WhatsApp": siWhatsapp, "Telegram": siTelegram, "Gmail": siGmail, "Airtable": siAirtable,
 };
+
+// What the project popup shows for one project (read by the script at the bottom of the page).
+type Project = (typeof site.projects)[number] | (typeof site.experiments)[number];
+const projectData = (p: Project) =>
+  JSON.stringify({
+    name: p.name, line: p.line, did: p.did, summary: p.summary, url: p.url,
+    role: (p as Record<string, any>).role ?? "", description: (p as Record<string, any>).description ?? "", skills: (p as Record<string, any>).skills ?? [],
+    images: [p.image, ...p.gallery].filter(Boolean),
+    flows: p.flows.map((f) => ({ name: f.name, icons: f.tools.filter((t) => icons[t]).map((t) => ({ path: icons[t].path, viewBox: icons[t].viewBox ?? "0 0 24 24" })) })),
+  });
 // Where a testimonial was given: the platform's own mark. Contra's star is the path contra.com uses for its logo.
 const sourceIcons: Record<string, string> = {
   Upwork: siUpwork.path,
@@ -123,13 +133,13 @@ const year = new Date().getFullYear();
     <div class="mn-sec__body">
       <ul class="mn-rows mn-rows--projects">
         {site.projects.map((p) => (
-          <li class="mn-row mn-row--project" data-peek={JSON.stringify([p.image, ...p.gallery].filter(Boolean))}>
+          <li class:list={["mn-row", "mn-row--project", { "mn-row--noimg": !site.showProjectImages }]} data-project={projectData(p)}>
             {p.icon
               ? <img class:list={["mn-logo", "mn-logo--app", { "mn-logo--dark": "iconDark" in p && p.iconDark }]} src={p.icon} alt="" width="80" height="80" loading="lazy" />
               : <span class="mn-logo mn-logo--app mn-logo--blank" aria-hidden="true">{p.name[0]}</span>}
             <span class="mn-row__text">
               <span class="mn-row__name">
-                {p.name}
+                <button class="mn-open" type="button" aria-haspopup="dialog">{p.name}</button>
                 {p.url && (
                   <a class="mn-out" href={p.url} target="_blank" rel="noopener" aria-label={`Open ${p.name} (new tab)`}>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14 20 4m0 0h-6m6 0v6M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
@@ -151,7 +161,13 @@ const year = new Date().getFullYear();
                 </ul>
               )}
             </span>
-            {p.image && <img class="mn-thumb" src={p.image} alt="" width="1000" height="750" loading="lazy" />}
+            {site.showProjectImages && p.image && (
+              <span class="mn-fan" aria-hidden="true">
+                {p.gallery[0] && <img class="mn-fan__img mn-fan__img--l" src={p.gallery[0]} alt="" width="1000" height="750" loading="lazy" />}
+                {p.gallery[1] && <img class="mn-fan__img mn-fan__img--r" src={p.gallery[1]} alt="" width="1000" height="750" loading="lazy" />}
+                <img class="mn-fan__img mn-fan__img--front" src={p.image} alt="" width="1000" height="750" loading="lazy" />
+              </span>
+            )}
           </li>
         ))}
       </ul>
@@ -171,13 +187,13 @@ const year = new Date().getFullYear();
     <div class="mn-sec__body">
       <div class="mn-quotes" tabindex="0" role="group" aria-label="Experimental projects, scroll sideways for more">
         {site.experiments.map((p) => (
-          <article class="mn-quote mn-quote--plain mn-exp">
+          <article class="mn-quote mn-quote--plain mn-exp" data-project={projectData(p)}>
             <div class="mn-exp__head">
               {p.icon
                 ? <img class="mn-logo mn-logo--app" src={p.icon} alt="" width="80" height="80" loading="lazy" />
                 : <span class="mn-logo mn-logo--app mn-logo--blank" aria-hidden="true">{p.name[0]}</span>}
               <h3 class="mn-exp__name">
-                {p.name}
+                <button class="mn-open" type="button" aria-haspopup="dialog">{p.name}</button>
                 {p.url && (
                   <a class="mn-out" href={p.url} target="_blank" rel="noopener" aria-label={`Open ${p.name} (new tab)`}>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14 20 4m0 0h-6m6 0v6M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
@@ -281,6 +297,31 @@ const year = new Date().getFullYear();
     </ul>
     <p class="mn-row__muted mn-foot__copy">© {year} {site.name}</p>
   </footer>
+  <dialog class="mn-modal" aria-labelledby="mn-modal-title">
+    <header class="mn-modal__head">
+      <h2 id="mn-modal-title" class="mn-modal__title"></h2>
+      <button class="mn-modal__close mn-icon" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+    </header>
+    <div class="mn-modal__layout">
+      <div class="mn-modal__info">
+        <p class="mn-modal__role"></p>
+        <p class="mn-modal__line"></p>
+        <p class="mn-modal__did mn-row__muted"></p>
+        <p class="mn-modal__summary mn-row__muted"></p>
+        <div class="mn-modal__block mn-modal__desc-wrap">
+          <h3 class="mn-modal__sub">Project description</h3>
+          <p class="mn-modal__desc"></p>
+        </div>
+        <ul class="mn-flows mn-modal__flows"></ul>
+        <div class="mn-modal__block mn-modal__skills-wrap">
+          <h3 class="mn-modal__sub">Skills and deliverables</h3>
+          <ul class="mn-modal__skills"></ul>
+        </div>
+        <a class="mn-btn mn-btn--primary mn-modal__visit" target="_blank" rel="noopener">Visit project</a>
+      </div>
+      <div class="mn-modal__pics"></div>
+    </div>
+  </dialog>
 </main>
 
 <script>
@@ -418,46 +459,6 @@ const year = new Date().getFullYear();
     tick();
   }
 
-  // Project peek: hovering a project row floats a preview beside the pointer and steps
-  // through that project's pictures. Mouse only; touch screens keep the plain list.
-  const rows = document.querySelectorAll<HTMLElement>("[data-peek]");
-  if (rows.length && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const peek = document.createElement("div");
-    peek.className = "mn-peek";
-    peek.setAttribute("aria-hidden", "true");
-    const layers = [new Image(), new Image()];
-    layers.forEach((img) => { img.alt = ""; peek.append(img); });
-    document.body.append(peek);
-    let pics: string[] = [], at = 0, top = 0, timer = 0;
-    const show = (src: string) => {
-      top = 1 - top;
-      layers[top].src = src;
-      layers[top].classList.add("is-on");
-      layers[1 - top].classList.remove("is-on");
-    };
-    const place = (e: PointerEvent) => {
-      const w = peek.offsetWidth, h = peek.offsetHeight, gap = 20;
-      let x = e.clientX + gap, y = e.clientY - h / 2;
-      if (x + w > window.innerWidth - 8) x = e.clientX - gap - w;
-      y = Math.max(8, Math.min(y, window.innerHeight - h - 8));
-      peek.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
-    };
-    rows.forEach((row) => {
-      row.addEventListener("pointerenter", (e) => {
-        pics = JSON.parse(row.dataset.peek || "[]");
-        if (!pics.length) return;
-        pics.forEach((src) => { new Image().src = src; });
-        at = 0; show(pics[0]); place(e);
-        peek.classList.add("is-on");
-        clearInterval(timer);
-        if (pics.length > 1 && !still) timer = window.setInterval(() => { at = (at + 1) % pics.length; show(pics[at]); }, 1400);
-      });
-      row.addEventListener("pointermove", place);
-      row.addEventListener("pointerleave", () => { clearInterval(timer); peek.classList.remove("is-on"); });
-    });
-  }
-
   // Card strips (experimental projects, testimonials): the two arrows step the row one card at a time,
   // and the edge fade moves to whichever side still has cards out of view.
   document.querySelectorAll<HTMLElement>(".mn-quotes").forEach((strip) => {
@@ -532,4 +533,74 @@ const year = new Date().getFullYear();
       w.Cal.ns.book("modal", { calLink: a.dataset.book, config: { layout: "month_view", theme: "dark" } });
     }));
   }
+
+  // Project popup: clicking a project (or an experimental card) opens its details and a stack of pictures, like an Upwork portfolio item.
+  const dialog = document.querySelector<HTMLDialogElement>(".mn-modal");
+  if (dialog) {
+    const $ = <T extends HTMLElement>(sel: string) => dialog.querySelector<T>(sel)!;
+    let opener: HTMLElement | null = null;
+    let byKeyboard = false;
+    const text = (sel: string, value: string) => { const el = $<HTMLElement>(sel); el.textContent = value; el.hidden = !value; };
+    const open = (card: HTMLElement) => {
+      const d = JSON.parse(card.dataset.project ?? "{}");
+      text(".mn-modal__title", d.name);
+      text(".mn-modal__role", d.role);
+      text(".mn-modal__line", d.line);
+      text(".mn-modal__did", d.did);
+      text(".mn-modal__summary", d.summary);
+      text(".mn-modal__desc", d.description);
+      $<HTMLElement>(".mn-modal__desc-wrap").hidden = !d.description;
+      $<HTMLElement>(".mn-modal__skills-wrap").hidden = !(d.skills?.length);
+      $<HTMLElement>(".mn-modal__skills").replaceChildren(...(d.skills ?? []).map((name: string) => { const li = document.createElement("li"); li.textContent = name; return li; }));
+      const pics = $<HTMLElement>(".mn-modal__pics");
+      pics.hidden = !(d.images?.length);
+      dialog.classList.toggle("mn-modal--nopics", !d.images?.length);
+      pics.replaceChildren(...(d.images ?? []).map((src: string, i: number) => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = `${d.name} screenshot ${i + 1}`;
+        img.loading = i < 2 ? "eager" : "lazy";
+        return img;
+      }));
+      const flows = $<HTMLElement>(".mn-modal__flows");
+      flows.hidden = !(d.flows?.length);
+      flows.replaceChildren(...(d.flows ?? []).map((f: { name: string; icons: { path: string; viewBox: string }[] }) => {
+        const li = document.createElement("li");
+        li.className = "mn-flow";
+        for (const ic of f.icons) {
+          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("viewBox", ic.viewBox);
+          svg.setAttribute("class", "mn-brand");
+          svg.setAttribute("aria-hidden", "true");
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", ic.path);
+          svg.append(path);
+          li.append(svg);
+        }
+        li.append(f.name);
+        return li;
+      }));
+      const visit = $<HTMLAnchorElement>(".mn-modal__visit");
+      visit.hidden = !d.url;
+      if (d.url) visit.href = d.url;
+      opener = card.querySelector<HTMLElement>(".mn-open");
+      document.documentElement.style.overflow = "hidden";
+      dialog.showModal();
+      dialog.scrollTop = 0;
+      pics.scrollTop = 0;
+    };
+    document.addEventListener("click", (e) => {
+      const target = e.target as HTMLElement;
+      if (target.closest("a, dialog")) return;
+      const card = target.closest<HTMLElement>("[data-project]");
+      if (!card) return;
+      byKeyboard = (e as MouseEvent).detail === 0;
+      open(card);
+    });
+    $<HTMLButtonElement>(".mn-modal__close").addEventListener("click", () => dialog.close());
+    // A click on the dimmed backdrop (the dialog element itself, outside its content) closes it.
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener("close", () => { document.documentElement.style.overflow = ""; if (byKeyboard) opener?.focus(); });
+  }
+
 </script>
