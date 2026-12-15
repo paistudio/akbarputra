@@ -15,11 +15,11 @@ const icons: Record<string, { path: string; viewBox?: string }> = {
 
 // What the project popup shows for one project (read by the script at the bottom of the page).
 type Project = (typeof site.projects)[number] | (typeof site.experiments)[number];
-const projectData = (p: Project) =>
+const projectData = (p: Project, kind: string) =>
   JSON.stringify({
     name: p.name, line: p.line, did: p.did, summary: p.summary, url: p.url,
+    kind, pics: ((p as Record<string, any>).pics ?? [p.image, ...p.gallery].filter(Boolean).map((src: string) => ({ src, caption: "" }))),
     role: (p as Record<string, any>).role ?? "", description: (p as Record<string, any>).description ?? "", skills: (p as Record<string, any>).skills ?? [],
-    images: [p.image, ...p.gallery].filter(Boolean),
     flows: p.flows.map((f) => ({ name: f.name, icons: f.tools.filter((t) => icons[t]).map((t) => ({ path: icons[t].path, viewBox: icons[t].viewBox ?? "0 0 24 24" })) })),
   });
 // Where a testimonial was given: the platform's own mark. Contra's star is the path contra.com uses for its logo.
@@ -133,7 +133,7 @@ const year = new Date().getFullYear();
     <div class="mn-sec__body">
       <ul class="mn-rows mn-rows--projects">
         {site.projects.map((p) => (
-          <li class:list={["mn-row", "mn-row--project", { "mn-row--noimg": !site.showProjectImages }]} data-project={projectData(p)}>
+          <li class:list={["mn-row", "mn-row--project", { "mn-row--noimg": !site.showProjectImages }]} data-project={projectData(p, "Latest project")}>
             {p.icon
               ? <img class:list={["mn-logo", "mn-logo--app", { "mn-logo--dark": "iconDark" in p && p.iconDark }]} src={p.icon} alt="" width="80" height="80" loading="lazy" />
               : <span class="mn-logo mn-logo--app mn-logo--blank" aria-hidden="true">{p.name[0]}</span>}
@@ -187,7 +187,7 @@ const year = new Date().getFullYear();
     <div class="mn-sec__body">
       <div class="mn-quotes" tabindex="0" role="group" aria-label="Experimental projects, scroll sideways for more">
         {site.experiments.map((p) => (
-          <article class="mn-quote mn-quote--plain mn-exp" data-project={projectData(p)}>
+          <article class="mn-quote mn-quote--plain mn-exp" data-project={projectData(p, "Experimental project")}>
             <div class="mn-exp__head">
               {p.icon
                 ? <img class="mn-logo mn-logo--app" src={p.icon} alt="" width="80" height="80" loading="lazy" />
@@ -298,26 +298,20 @@ const year = new Date().getFullYear();
     <p class="mn-row__muted mn-foot__copy">© {year} {site.name}</p>
   </footer>
   <dialog class="mn-modal" aria-labelledby="mn-modal-title">
-    <header class="mn-modal__head">
-      <h2 id="mn-modal-title" class="mn-modal__title"></h2>
-      <button class="mn-modal__close mn-icon" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
-    </header>
+    <button class="mn-modal__close mn-icon" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
     <div class="mn-modal__layout">
       <div class="mn-modal__info">
-        <p class="mn-modal__role"></p>
-        <p class="mn-modal__line"></p>
-        <p class="mn-modal__did mn-row__muted"></p>
-        <p class="mn-modal__summary mn-row__muted"></p>
-        <div class="mn-modal__block mn-modal__desc-wrap">
-          <h3 class="mn-modal__sub">Project description</h3>
-          <p class="mn-modal__desc"></p>
+        <div class="mn-modal__intro">
+          <h2 id="mn-modal-title" class="mn-modal__title"></h2>
+          <p class="mn-modal__line"></p>
         </div>
-        <ul class="mn-flows mn-modal__flows"></ul>
-        <div class="mn-modal__block mn-modal__skills-wrap">
-          <h3 class="mn-modal__sub">Skills and deliverables</h3>
-          <ul class="mn-modal__skills"></ul>
-        </div>
-        <a class="mn-btn mn-btn--primary mn-modal__visit" target="_blank" rel="noopener">Visit project</a>
+        <dl class="mn-modal__facts">
+          <div class="mn-modal__fact mn-modal__fact--role"><dt>My role</dt><dd class="mn-modal__role"></dd></div>
+          <div class="mn-modal__fact mn-modal__fact--did"><dt>What I did</dt><dd class="mn-modal__did"></dd></div>
+          <div class="mn-modal__fact mn-modal__fact--desc"><dt>Project description</dt><dd class="mn-modal__desc"></dd></div>
+          <ul class="mn-flows mn-modal__flows"></ul>
+          <div class="mn-modal__fact mn-modal__fact--skills"><dt>Skills and deliverables</dt><dd><ul class="mn-modal__skills"></ul></dd></div>
+        </dl>
       </div>
       <div class="mn-modal__pics"></div>
     </div>
@@ -537,31 +531,25 @@ const year = new Date().getFullYear();
   // Project popup: clicking a project (or an experimental card) opens its details and a stack of pictures, like an Upwork portfolio item.
   const dialog = document.querySelector<HTMLDialogElement>(".mn-modal");
   if (dialog) {
+    dialog.tabIndex = -1;
     const $ = <T extends HTMLElement>(sel: string) => dialog.querySelector<T>(sel)!;
     let opener: HTMLElement | null = null;
     let byKeyboard = false;
-    const text = (sel: string, value: string) => { const el = $<HTMLElement>(sel); el.textContent = value; el.hidden = !value; };
+    // Fills one text slot and hides its whole labelled row when there is nothing to show.
+    const fill = (sel: string, value: string) => { const el = $<HTMLElement>(sel); el.textContent = value; (el.closest<HTMLElement>(".mn-modal__fact") ?? el).hidden = !value; };
     const open = (card: HTMLElement) => {
       const d = JSON.parse(card.dataset.project ?? "{}");
-      text(".mn-modal__title", d.name);
-      text(".mn-modal__role", d.role);
-      text(".mn-modal__line", d.line);
-      text(".mn-modal__did", d.did);
-      text(".mn-modal__summary", d.summary);
-      text(".mn-modal__desc", d.description);
-      $<HTMLElement>(".mn-modal__desc-wrap").hidden = !d.description;
-      $<HTMLElement>(".mn-modal__skills-wrap").hidden = !(d.skills?.length);
-      $<HTMLElement>(".mn-modal__skills").replaceChildren(...(d.skills ?? []).map((name: string) => { const li = document.createElement("li"); li.textContent = name; return li; }));
-      const pics = $<HTMLElement>(".mn-modal__pics");
-      pics.hidden = !(d.images?.length);
-      dialog.classList.toggle("mn-modal--nopics", !d.images?.length);
-      pics.replaceChildren(...(d.images ?? []).map((src: string, i: number) => {
-        const img = document.createElement("img");
-        img.src = src;
-        img.alt = `${d.name} screenshot ${i + 1}`;
-        img.loading = i < 2 ? "eager" : "lazy";
-        return img;
-      }));
+      $<HTMLElement>(".mn-modal__title").textContent = d.name;
+      const line = $<HTMLElement>(".mn-modal__line");
+      line.textContent = d.line ?? "";
+      line.hidden = !d.line;
+      fill(".mn-modal__role", d.role);
+      // The short "what I did" line only shows when there is no longer description.
+      fill(".mn-modal__did", d.description ? "" : d.did);
+      fill(".mn-modal__desc", d.description || d.summary);
+      const skills = $<HTMLElement>(".mn-modal__skills");
+      skills.closest<HTMLElement>(".mn-modal__fact")!.hidden = !(d.skills?.length);
+      skills.replaceChildren(...(d.skills ?? []).map((name: string) => { const li = document.createElement("li"); li.textContent = name; return li; }));
       const flows = $<HTMLElement>(".mn-modal__flows");
       flows.hidden = !(d.flows?.length);
       flows.replaceChildren(...(d.flows ?? []).map((f: { name: string; icons: { path: string; viewBox: string }[] }) => {
@@ -580,13 +568,29 @@ const year = new Date().getFullYear();
         li.append(f.name);
         return li;
       }));
-      const visit = $<HTMLAnchorElement>(".mn-modal__visit");
-      visit.hidden = !d.url;
-      if (d.url) visit.href = d.url;
+      const pics = $<HTMLElement>(".mn-modal__pics");
+      const list: { src: string; caption: string; w?: number; h?: number }[] = d.pics ?? [];
+      pics.hidden = !list.length;
+      dialog.classList.toggle("mn-modal--nopics", !list.length);
+      dialog.classList.toggle("mn-modal--few", list.length > 0 && list.length <= 2);
+      dialog.classList.toggle("mn-modal--few2", list.length === 2);
+      pics.replaceChildren(...list.map((pic, i) => {
+        const fig = document.createElement("figure");
+        const img = document.createElement("img");
+        img.src = pic.src;
+        img.alt = pic.caption || `${d.name} screenshot ${i + 1}`;
+        if (pic.w && pic.h) { img.width = pic.w; img.height = pic.h; }
+        img.loading = i < 2 ? "eager" : "lazy";
+        fig.append(img);
+        if (pic.caption) { const cap = document.createElement("figcaption"); cap.textContent = pic.caption; fig.append(cap); }
+        return fig;
+      }));
       opener = card.querySelector<HTMLElement>(".mn-open");
       document.documentElement.style.overflow = "hidden";
       dialog.showModal();
+      if (!byKeyboard) dialog.focus();
       dialog.scrollTop = 0;
+      $<HTMLElement>(".mn-modal__info").scrollTop = 0;
       pics.scrollTop = 0;
     };
     document.addEventListener("click", (e) => {
@@ -602,5 +606,4 @@ const year = new Date().getFullYear();
     dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
     dialog.addEventListener("close", () => { document.documentElement.style.overflow = ""; if (byKeyboard) opener?.focus(); });
   }
-
 </script>
