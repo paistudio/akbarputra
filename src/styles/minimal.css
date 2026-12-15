@@ -202,27 +202,10 @@ img.mn-logo--dark { background: var(--bg); border: 1px solid var(--glass-edge); 
 .mn-row__end { font-variant-numeric: tabular-nums; }
 .mn-row__note { display: block; font-size: var(--text-sm); line-height: 1.45; }
 
-/* ---------- automation cards: two rows drifting in opposite directions; each pauses on hover or focus ---------- */
-.mn-marquees { display: grid; gap: var(--space-sm); }
-.mn-marquee--rev .mn-marquee__track { animation-direction: reverse; }
-.mn-marquee { overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent); mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent); }
-.mn-marquee::-webkit-scrollbar { display: none; }
-.mn-marquee:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.mn-marquee__track { display: flex; width: max-content; animation: mn-drift 42s linear infinite; }
-.mn-marquee:hover .mn-marquee__track, .mn-marquee:focus-within .mn-marquee__track, .mn-marquee:focus .mn-marquee__track { animation-play-state: paused; }
-@keyframes mn-drift { to { transform: translateX(-50%); } }
-.mn-autos { list-style: none; margin: 0; padding: 0 var(--space-sm) 0 0; display: flex; gap: var(--space-sm); }
-.mn-auto { flex: none; width: 15rem; display: grid; align-content: start; gap: var(--space-xs); padding: var(--space-md); border-radius: var(--radius-l); }
-.mn-auto__tools { list-style: none; margin: 0 0 var(--space-2xs); padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); color: var(--ink-2); }
-.mn-auto__tools li { display: grid; place-items: center; }
-.mn-auto__tools svg { width: 14px; height: 14px; }
-.mn-auto__title { margin: 0; color: var(--ink); font-family: var(--font-head); font-size: var(--text-md); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; overflow-wrap: break-word; min-width: 0; }
-.mn-auto__text { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
-/* Still for people who ask for less motion: a row to scroll by hand, without the copy. */
-@media (prefers-reduced-motion: reduce) {
-  .mn-marquee__track { animation: none; }
-  .mn-autos--copy { display: none; }
-}
+/* ---------- automation pills inside a project row ---------- */
+.mn-flows { list-style: none; margin: var(--space-xs) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+.mn-flow { display: inline-flex; align-items: center; gap: var(--space-2xs); padding: var(--space-3xs) var(--space-xs); border: 1px solid var(--glass-edge); border-radius: 999px; background: var(--bg-2); color: var(--ink-2); font-size: var(--text-xs); line-height: 1.4; }
+.mn-flow svg { width: 12px; height: 12px; flex: none; }
 
 /* ---------- project list ---------- */
 .mn-row--project { grid-template-columns: 2.5rem minmax(0, 1fr) 5rem; column-gap: var(--space-md); padding-block: var(--space-sm); border-bottom: 1px solid var(--rule); }
