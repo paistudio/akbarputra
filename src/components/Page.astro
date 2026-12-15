@@ -88,7 +88,11 @@ const year = new Date().getFullYear();
     {site.photo && (
       <p class="mn-photo">
         <img class="mn-portrait" src={site.photo} alt={`Portrait of ${site.name}`} width="480" height="480" fetchpriority="high" />
-        {site.intro.badge && <span class="mn-badge">{site.intro.badge}</span>}
+        {site.intro.badge && (
+          <span class="mn-badge">
+            {site.intro.badge}
+          </span>
+        )}
       </p>
     )}
   </section>
@@ -154,6 +158,53 @@ const year = new Date().getFullYear();
     </div>
   </section>
 
+  <section class="mn-sec" aria-labelledby="mn-exp">
+    <div class="mn-sec__head">
+      <h2 id="mn-exp" class="mn-label">Experimental projects</h2>
+      {site.experiments.length > 1 && (
+      <div class="mn-sec__nav">
+        <button class="mn-icon" type="button" data-quotes="-1" aria-label="Previous experimental project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+        <button class="mn-icon" type="button" data-quotes="1" aria-label="Next experimental project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+      </div>
+      )}
+    </div>
+    <div class="mn-sec__body">
+      <div class="mn-quotes" tabindex="0" role="group" aria-label="Experimental projects, scroll sideways for more">
+        {site.experiments.map((p) => (
+          <article class="mn-quote mn-quote--plain mn-exp">
+            <div class="mn-exp__head">
+              {p.icon
+                ? <img class="mn-logo mn-logo--app" src={p.icon} alt="" width="80" height="80" loading="lazy" />
+                : <span class="mn-logo mn-logo--app mn-logo--blank" aria-hidden="true">{p.name[0]}</span>}
+              <h3 class="mn-exp__name">
+                {p.name}
+                {p.url && (
+                  <a class="mn-out" href={p.url} target="_blank" rel="noopener" aria-label={`Open ${p.name} (new tab)`}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14 20 4m0 0h-6m6 0v6M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+                  </a>
+                )}
+              </h3>
+            </div>
+            <p class="mn-exp__line">{p.line}</p>
+            {p.did && <p class="mn-row__muted">{p.did}</p>}
+            {p.flows.length > 0 && (
+              <ul class="mn-flows" aria-label={`${p.name} highlights`}>
+                {p.flows.map((f) => (
+                  <li class="mn-flow">
+                    {f.tools.filter((t) => icons[t]).map((t) => (
+                      <svg viewBox={icons[t].viewBox ?? "0 0 24 24"} aria-hidden="true" class="mn-brand"><path d={icons[t].path} /></svg>
+                    ))}
+                    {f.name}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
   <section class="mn-sec" aria-labelledby="mn-quotes">
     <div class="mn-sec__head">
       <h2 id="mn-quotes" class="mn-label">Kind words</h2>
@@ -165,7 +216,7 @@ const year = new Date().getFullYear();
     <div class="mn-sec__body">
       <div class="mn-quotes" tabindex="0" role="group" aria-label="Client testimonials, scroll sideways for more">
         {site.testimonials.map((q) => (
-          <figure class="mn-quote">
+          <figure class="mn-quote mn-quote--plain">
             <p class="mn-rate">
               {q.rating > 0 && (
                 <span class="mn-stars" role="img" aria-label={`Rated ${q.rating} out of 5`}>
@@ -233,7 +284,7 @@ const year = new Date().getFullYear();
 </main>
 
 <script>
-  // The backdrop: a thick, glossy bead of royal blue liquid on black, drawn by a small WebGL
+  // The backdrop: a thick, glossy bead of cerulean liquid on obsidian teal, drawn by a small WebGL
   // shader (rounded shapes melted together, then lit as if they had thickness). It flows very slowly, almost
   // still, and ignores scrolling. Colours come from the CSS tokens.
   // Without WebGL the CSS gradient on .mn-bg shows; under reduced motion it holds still.
@@ -407,24 +458,24 @@ const year = new Date().getFullYear();
     });
   }
 
-  // Testimonials: the two arrows step the row one card at a time.
-  const quotes = document.querySelector<HTMLElement>(".mn-quotes");
-  // Which side of the testimonial strip still has cards out of view, for the edge fade.
-  const markQuotes = () => {
-    if (!quotes) return;
-    const max = quotes.scrollWidth - quotes.clientWidth;
-    const x = quotes.scrollLeft;
-    quotes.dataset.at = max <= 1 ? "all" : x <= 1 ? "start" : x >= max - 1 ? "end" : "mid";
-  };
-  quotes?.addEventListener("scroll", markQuotes, { passive: true });
-  window.addEventListener("resize", markQuotes);
-  markQuotes();
-  document.querySelectorAll<HTMLButtonElement>("[data-quotes]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const card = quotes?.querySelector<HTMLElement>(".mn-quote");
-      if (!quotes || !card) return;
-      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      quotes.scrollBy({ left: Number(btn.dataset.quotes) * (card.offsetWidth + 12), behavior: calm ? "auto" : "smooth" });
+  // Card strips (experimental projects, testimonials): the two arrows step the row one card at a time,
+  // and the edge fade moves to whichever side still has cards out of view.
+  document.querySelectorAll<HTMLElement>(".mn-quotes").forEach((strip) => {
+    const mark = () => {
+      const max = strip.scrollWidth - strip.clientWidth;
+      const x = strip.scrollLeft;
+      strip.dataset.at = max <= 1 ? "all" : x <= 1 ? "start" : x >= max - 1 ? "end" : "mid";
+    };
+    strip.addEventListener("scroll", mark, { passive: true });
+    window.addEventListener("resize", mark);
+    mark();
+    strip.closest("section")?.querySelectorAll<HTMLButtonElement>("[data-quotes]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const card = strip.querySelector<HTMLElement>(".mn-quote");
+        if (!card) return;
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        strip.scrollBy({ left: Number(btn.dataset.quotes) * (card.offsetWidth + 12), behavior: calm ? "auto" : "smooth" });
+      });
     });
   });
 

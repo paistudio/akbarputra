@@ -1,0 +1,158 @@
+---
+// Brand guideline: the colours, type and buttons of the site. Not linked from the home page and marked noindex.
+import Minimal from "../layouts/Minimal.astro";
+import { site } from "../data/site";
+
+const colors = [
+  { name: "Obsidian Teal", role: "Primary", hex: "#011E26", rgb: "1, 30, 38", cmyk: "97, 21, 0, 85", use: "Page background" },
+  { name: "Heritage Marine", role: "Primary", hex: "#105A73", rgb: "16, 90, 115", cmyk: "86, 22, 0, 55", use: "Primary button, the body of the liquid shape" },
+  { name: "Electric Cerulean", role: "Accent", hex: "#27C5F1", rgb: "39, 197, 241", cmyk: "84, 18, 0, 5", use: "Highlights in the liquid, links, focus and tags" },
+  { name: "Mineral Slate", role: "Secondary", hex: "#759BA6", rgb: "117, 155, 166", cmyk: "30, 7, 0, 35", use: "Quiet details, borders and icons" },
+  { name: "Icy Platinum", role: "Secondary", hex: "#D6D9DA", rgb: "214, 217, 218", cmyk: "2, 0, 0, 15", use: "Body text on dark, the lightest tone" },
+];
+
+// WCAG contrast ratio between two hex colours.
+const lum = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a: string, b: string) => {
+  const [x, y] = [lum(a), lum(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+const pairs = [
+  ["#D6D9DA", "#011E26", "Icy Platinum on Obsidian Teal"],
+  ["#27C5F1", "#011E26", "Electric Cerulean on Obsidian Teal"],
+  ["#D6D9DA", "#105A73", "Icy Platinum on Heritage Marine (button)"],
+  ["#759BA6", "#011E26", "Mineral Slate on Obsidian Teal"],
+].map(([fg, bg, label]) => {
+  const r = ratio(fg, bg);
+  return { fg, bg, label, ratio: r.toFixed(1), level: r >= 7 ? "AAA" : r >= 4.5 ? "AA" : r >= 3 ? "AA large only" : "Fail" };
+});
+---
+
+<Minimal noindex title={`Brand guideline, ${site.name}`} description={`Colours, type and buttons of ${site.name}.`}>
+  <main class="bg">
+    <header class="bg-head">
+      <p class="bg-kicker">Brand guideline</p>
+      <h1>{site.name}</h1>
+      <p class="bg-lead">Colour, type and buttons used on akbarputra.com.</p>
+    </header>
+
+    <section>
+      <h2>Colour palette</h2>
+      <ul class="bg-colors">
+        {colors.map((c) => (
+          <li class="bg-swatch" style={`--c:${c.hex}`}>
+            <div class="bg-chip" style={`color:${lum(c.hex) > 0.35 ? "#011E26" : "#fff"}`}>
+              <span>{c.role} colour</span>
+              <strong>{c.name}</strong>
+            </div>
+            <dl>
+              <div><dt>HEX</dt><dd>{c.hex}</dd></div>
+              <div><dt>RGB</dt><dd>{c.rgb}</dd></div>
+              <div><dt>CMYK</dt><dd>{c.cmyk}</dd></div>
+            </dl>
+            <p>{c.use}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Contrast</h2>
+      <ul class="bg-contrast">
+        {pairs.map((p) => (
+          <li>
+            <span class="bg-sample" style={`background:${p.bg};color:${p.fg}`}>Aa</span>
+            <span>{p.label}</span>
+            <strong>{p.ratio}:1</strong>
+            <span class="bg-level">{p.level}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Typography</h2>
+      <div class="bg-type">
+        <div class="bg-card">
+          <p class="bg-tag">Primary font · Headings and titles</p>
+          <p class="bg-spec bg-head-font">Space Grotesk</p>
+          <p class="bg-glyphs bg-head-font">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br />abcdefghijklmnopqrstuvwxyz<br />1234567890 !@#$%^&amp;*()_+.</p>
+          <p class="bg-h1">H1 · Bold</p>
+          <p class="bg-sample-h1 bg-head-font" style="font-weight:700">Halo, I’m Akbar.</p>
+          <p class="bg-h1">H2 · Medium</p>
+          <p class="bg-sample-h2 bg-head-font" style="font-weight:500">Latest projects</p>
+        </div>
+        <div class="bg-card">
+          <p class="bg-tag">Secondary font · Body copy and text</p>
+          <p class="bg-spec bg-body-font">DM Sans</p>
+          <ul class="bg-weights bg-body-font">
+            <li style="font-weight:300">Light</li>
+            <li style="font-weight:400">Regular</li>
+            <li style="font-weight:500">Medium</li>
+            <li style="font-weight:700">Bold</li>
+          </ul>
+          <p class="bg-sample-body bg-body-font">I build the automations behind your sales, payments and support.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Buttons</h2>
+      <div class="mn-actions">
+        <a class="mn-btn mn-btn--primary" href="#top">Primary button</a>
+        <a class="mn-btn" href="#top">Secondary button</a>
+      </div>
+      <p class="bg-note">Flat, fully rounded, 44px tall. Primary is Heritage Marine with Icy Platinum text; secondary is frosted glass with a hairline edge.</p>
+    </section>
+
+    <section>
+      <h2>Logo mark</h2>
+      <div class="bg-logo">
+        <img src="/favicon.png" width="96" height="96" alt="Akbar Putra logo mark" />
+        <p class="bg-note">Used as the favicon and apple-touch-icon on a transparent background, fading from Icy Platinum at the top to Heritage Marine at the bottom.</p>
+      </div>
+    </section>
+  </main>
+</Minimal>
+
+<style>
+  .bg { max-width: 64rem; margin: 0 auto; padding: var(--space-3xl) var(--space-lg); color: var(--ink-2); font-family: var(--font-body); }
+  .bg section { margin-top: var(--space-3xl); padding-top: var(--space-lg); border-top: 1px solid var(--rule); }
+  .bg h1 { font-family: var(--font-head); font-weight: 700; font-size: var(--text-hello); line-height: 1; letter-spacing: -0.04em; color: var(--ink); }
+  .bg h2 { font-family: var(--font-head); font-weight: 600; font-size: var(--text-section); color: var(--ink); margin-bottom: var(--space-lg); }
+  .bg-kicker { margin: 0 0 var(--space-sm); color: var(--accent); font-size: var(--text-sm); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .bg-lead { margin: var(--space-sm) 0 0; color: var(--muted); font-size: var(--text-lead); }
+  .bg-colors { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .bg-swatch { border: 1px solid var(--glass-edge); border-radius: var(--radius-l); overflow: hidden; background: var(--glass-dark); }
+  .bg-chip { background: var(--c); min-height: 9rem; padding: var(--space-md); display: flex; flex-direction: column; justify-content: space-between; font-size: var(--text-sm); }
+  .bg-chip strong { font-family: var(--font-head); font-size: 1.375rem; font-weight: 600; }
+  .bg-swatch dl { margin: 0; padding: var(--space-md) var(--space-md) 0; display: grid; gap: var(--space-2xs); }
+  .bg-swatch dl div { display: flex; gap: var(--space-sm); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+  .bg-swatch dt { width: 3rem; color: var(--muted); }
+  .bg-swatch dd { margin: 0; color: var(--ink); }
+  .bg-swatch p { margin: 0; padding: var(--space-sm) var(--space-md) var(--space-md); color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+  .bg-contrast { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
+  .bg-contrast li { display: grid; grid-template-columns: 3rem 1fr auto 7.5rem; align-items: center; gap: var(--space-md); padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-xs); border: 1px solid var(--glass-edge); border-radius: var(--radius-s); font-size: var(--text-sm); }
+  .bg-sample { display: grid; place-items: center; height: 2.25rem; border-radius: 8px; font-family: var(--font-head); font-weight: 700; }
+  .bg-contrast strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .bg-level { color: var(--muted); }
+  .bg-type { display: grid; gap: var(--space-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+  .bg-card { border: 1px solid var(--glass-edge); border-radius: var(--radius-l); padding: var(--space-lg); background: var(--glass-dark); }
+  .bg-tag { display: inline-block; margin: 0 0 var(--space-md); padding: 2px 10px; border-radius: 4px; background: var(--accent); color: var(--accent-ink); font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .bg-head-font { font-family: var(--font-head); }
+  .bg-body-font { font-family: var(--font-body); }
+  .bg-spec { margin: 0 0 var(--space-md); color: var(--ink); font-size: clamp(2rem, 6vw, 3rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
+  .bg-glyphs { margin: 0 0 var(--space-lg); color: var(--ink-2); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+  .bg-h1 { margin: var(--space-md) 0 var(--space-2xs); color: var(--muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.06em; }
+  .bg-sample-h1 { margin: 0; color: var(--ink); font-size: var(--text-hello); letter-spacing: -0.04em; line-height: 1.05; }
+  .bg-sample-h2 { margin: 0; color: var(--ink); font-size: 1.5rem; line-height: 1.2; }
+  .bg-weights { list-style: none; margin: 0 0 var(--space-lg); padding: 0; color: var(--ink); font-size: 1.75rem; line-height: 1.3; }
+  .bg-sample-body { margin: 0; color: var(--ink-2); font-size: var(--text-lead); line-height: 1.5; max-width: 24rem; }
+  .bg-note { margin: var(--space-md) 0 0; max-width: 36rem; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+  .bg-logo { display: flex; align-items: center; gap: var(--space-lg); flex-wrap: wrap; }
+  .bg-logo .bg-note { margin: 0; }
+  @media (max-width: 30rem) { .bg-contrast li { grid-template-columns: 3rem 1fr; } .bg-contrast strong, .bg-level { grid-column: 2; } }
+</style>

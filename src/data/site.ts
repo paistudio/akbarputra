@@ -34,7 +34,7 @@ export const site = {
     line: "I build the automations behind your sales, payments and support.",
     // `role` is an optional line above the About paragraph; `badge` is the small label on your photo. Empty hides either.
     role: "",
-    badge: "Open to work",
+    badge: "Open for project",
   },
   // The About paragraph. {mekari} and {upwork} become links.
   about:
@@ -66,21 +66,25 @@ export const site = {
   // `did` is your own part in the project, from your Upwork portfolio. Add a result or number you can stand behind.
   // `gallery` holds extra pictures in public/work/ that the hover preview steps through after `image`.
   projects: [
+    { name: "Qustomer", line: "AI lead handling and booking platform", did: "Full-stack: architecture, back end, AI integration and UI, on Next.js and Supabase", summary: "", image: "/work/lead-inbox.jpg", icon: "/icons/qustomer.png", iconDark: true, gallery: ["/work/lead-inbox-2.jpg", "/work/lead-inbox-3.jpg", "/work/lead-inbox-4.jpg", "/work/lead-inbox-5.jpg"], flows: [{ name: "WhatsApp lead replies", tools: ["WhatsApp"] }, { name: "Lead qualification", tools: ["Supabase"] }, { name: "Booking", tools: ["Supabase"] }], url: "https://qustomer.id" },
+    { name: "Discovery Property", line: "Property platform with automated commissions and marketing reports", did: "Platform to automate commission schemes and reports across 20k+ listings and thousands of booking orders", summary: "", image: "/work/discovery-property.jpg", icon: "", gallery: [] as string[], flows: [{ name: "Commission schemes", tools: [] as string[] }, { name: "Marketing reports", tools: [] as string[] }], url: "https://discoveryproperty.id" },
+    { name: "AEdigo", line: "Multi-sided construction service marketplace", did: "Product design and Bubble build: multi-role flows, database, matching and payments", summary: "", image: "/work/aedigo.jpg", icon: "", gallery: ["/work/aedigo-2.jpg", "/work/aedigo-3.jpg", "/work/aedigo-4.jpg"], flows: [] as { name: string; tools: string[] }[], url: "https://aedigo.com" },
+    { name: "Lawservice", line: "AI contract-checking SaaS for a law firm", did: "UX and UI, Bubble front end, n8n and Gemini back end with RAG", summary: "", image: "/work/contract-checker.jpg", icon: "/icons/lawservice.png", iconDark: true, gallery: ["/work/contract-checker-2.jpg", "/work/contract-checker-3.jpg", "/work/contract-checker-4.jpg"], flows: [{ name: "Contract compliance check", tools: ["n8n", "Gemini"] }], url: "" },
+    { name: "Surte Global", line: "Sourcing platform for importers", did: "Full-stack: UI/UX design and no-code build on Bubble.io", summary: "", image: "/work/surte.jpg", icon: "", gallery: ["/work/surte-2.jpg", "/work/surte-3.jpg"], flows: [] as { name: string; tools: string[] }[], url: "https://surteglobal.com" },
+  ],
+
+  // Experimental projects: side builds shown as cards below the latest projects (same fields as `projects`; flows and gallery can stay empty).
+  experiments: [
     {
       name: "Moonion",
       line: "AI learning app for kids",
       did: "Full-stack: design, React Native app, Supabase and AI pipeline, launched on Google Play",
       summary: "A learning game for kids on Google Play: each child answers AI-written quizzes and grows a monster from egg to adult.",
       image: "/work/moonion.jpg", icon: "/icons/moonion.png", gallery: ["/work/moonion-2.jpg", "/work/moonion-3.jpg", "/work/moonion-4.jpg"],
-      flows: [] as { name: string; tools: string[] }[],
+      flows: [{ name: "Android app", tools: [] }, { name: "Generative image", tools: [] }] as { name: string; tools: string[] }[],
       url: "https://playmoonion.com",
     },
-    { name: "Qustomer", line: "AI lead handling and booking platform", did: "Full-stack: architecture, back end, AI integration and UI, on Next.js and Supabase", summary: "", image: "/work/lead-inbox.jpg", icon: "/icons/qustomer.png", iconDark: true, gallery: ["/work/lead-inbox-2.jpg", "/work/lead-inbox-3.jpg", "/work/lead-inbox-4.jpg", "/work/lead-inbox-5.jpg"], flows: [{ name: "WhatsApp lead replies", tools: ["WhatsApp"] }, { name: "Lead qualification", tools: ["Supabase"] }, { name: "Booking", tools: ["Supabase"] }], url: "https://qustomer.id" },
-    { name: "Discovery Property", line: "Property platform with automated commissions and marketing reports", did: "Platform to automate commission schemes and reports across 20k+ listings and thousands of booking orders", summary: "", image: "/work/discovery-property.jpg", icon: "", gallery: [] as string[], flows: [{ name: "Commission schemes", tools: [] as string[] }, { name: "Marketing reports", tools: [] as string[] }], url: "https://discoveryproperty.id" },
     { name: "Zordon", line: "AI office assistant inside Google Chat", did: "Automation engineer: n8n workflows with Gemini, Clockify and Google Sheets, API integrations and testing", summary: "", image: "/work/zordon.jpg", icon: "", gallery: ["/work/zordon-2.jpg", "/work/zordon-3.jpg", "/work/zordon-4.jpg"], flows: [{ name: "Leave approval", tools: ["n8n", "Gemini"] }, { name: "Hours reports", tools: ["n8n"] }, { name: "Client invoices", tools: ["n8n", "Gemini"] }], url: "" },
-    { name: "AEdigo", line: "Multi-sided construction service marketplace", did: "Product design and Bubble build: multi-role flows, database, matching and payments", summary: "", image: "/work/aedigo.jpg", icon: "", gallery: ["/work/aedigo-2.jpg", "/work/aedigo-3.jpg", "/work/aedigo-4.jpg"], flows: [] as { name: string; tools: string[] }[], url: "https://aedigo.com" },
-    { name: "Lawservice", line: "AI contract-checking SaaS for a law firm", did: "UX and UI, Bubble front end, n8n and Gemini back end with RAG", summary: "", image: "/work/contract-checker.jpg", icon: "/icons/lawservice.png", iconDark: true, gallery: ["/work/contract-checker-2.jpg", "/work/contract-checker-3.jpg", "/work/contract-checker-4.jpg"], flows: [{ name: "Contract compliance check", tools: ["n8n", "Gemini"] }], url: "" },
-    { name: "Surte Global", line: "Sourcing platform for importers", did: "Full-stack: UI/UX design and no-code build on Bubble.io", summary: "", image: "/work/surte.jpg", icon: "", gallery: ["/work/surte-2.jpg", "/work/surte-3.jpg"], flows: [] as { name: string; tools: string[] }[], url: "https://surteglobal.com" },
   ],
 
   // Client testimonials. `source` is where the feedback was given ("Upwork" or "Contra") and `url` an
