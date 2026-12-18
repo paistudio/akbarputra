@@ -94,12 +94,12 @@ export const site = {
   // Client testimonials. `source` is where the feedback was given ("Upwork" or "Contra") and `url` an
   // optional link to it. `rating` is the stars the client gave (out of 5); 0 hides the stars.
   testimonials: [
+    // From Upwork: 5-star feedback. Name and company given by Akbar; his title at Surte Global was not given, so only the company is shown.
+    { quote: "Akbar and his team are detail-oriented developers who take the time to fully understand your project and vision. They consistently deliver on time, welcome feedback, and offer valuable suggestions and guidance as your project evolves. If you have a clear vision and are looking for a reliable development team to bring it to life, look no further. Highly recommended!", name: "Carlos M.", role: "Surte Global", rating: 5, source: "Upwork", url: "https://www.upwork.com/freelancers/appai" },
     { quote: "Akbar built the first version of my platform and was a pleasure to work with throughout. He executed what I asked clearly and reliably, communicated well, and was easy to collaborate with. Happy to recommend him. Thanks for getting us off the ground", name: "Richie F.", role: "Founder, WWAAVE", rating: 5, source: "Upwork", url: "https://www.upwork.com/freelancers/appai" },
     { quote: "It has been a great experience working together. Very professional, detail-oriented, and always responsive to feedback. Delivered high-quality work on time and helped improve the project efficiently. Highly recommended!", name: "Sittiporn C.", role: "Founder, AI Lawfirm", rating: 5, source: "Contra", url: "" }, // TODO: your Contra profile link
     // From Upwork: 5-star feedback on the "Bubble.io MVP" contract (May 2025 to March 2026). Name and company given by Akbar.
     { quote: "Akbar was great to work with. He has the knowledge to do anything we asked for. Definitely will work with him again.", name: "Omar A.", role: "Founder, AEdigo", rating: 5, source: "Upwork", url: "https://www.upwork.com/freelancers/appai" },
-    // From Upwork: 5-star feedback. Name and company given by Akbar; his title at Surte Global was not given, so only the company is shown.
-    { quote: "Akbar and his team are detail-oriented developers who take the time to fully understand your project and vision. They consistently deliver on time, welcome feedback, and offer valuable suggestions and guidance as your project evolves. If you have a clear vision and are looking for a reliable development team to bring it to life, look no further. Highly recommended!", name: "Carlos M.", role: "Surte Global", rating: 5, source: "Upwork", url: "https://www.upwork.com/freelancers/appai" },
   ],
 
   // Clients from your public portfolio (employers are in `experience`).
